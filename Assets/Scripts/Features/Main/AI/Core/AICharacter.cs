@@ -1,9 +1,29 @@
-﻿public class AICharacter
-{ 
-    public AICharacterConfig Config { get; private set; }
+﻿using System.Collections.Generic;
+
+public class AICharacter
+{
+    private const int RecentTurns = 8;
+    private readonly Queue<AIMessage> recentMessages = new Queue<AIMessage>();
+
+    public AICharacterConfig Config { get; }
+    public MemNetApi Memory { get; }
+    public IEnumerable<AIMessage> RecentMessages => recentMessages;
 
     public AICharacter(AICharacterConfig config)
     {
         Config = config;
+        Memory = MemNetApi.Create(config.characterId);
+    }
+
+    //用来保留短期记忆
+    public void AddTurn(string input, string replyJson)
+    {
+        recentMessages.Enqueue(new AIMessage("user", input));
+        recentMessages.Enqueue(new AIMessage("assistant", replyJson));
+        while (recentMessages.Count > RecentTurns * 2)
+        {
+            recentMessages.Dequeue();
+            recentMessages.Dequeue();
+        }
     }
 }

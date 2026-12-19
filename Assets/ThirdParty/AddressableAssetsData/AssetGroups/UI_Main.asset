@@ -17,6 +17,11 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 2016cd04a8366044ba59da97b0758985
   m_SerializeEntries:
+  - m_GUID: de26ae678663d474dbb686dd0a9f7143
+    m_Address: SettingsPanel
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a8ce7ed1a95e73543a3a7a2780b5dbe8
     m_Address: MainPanel
     m_ReadOnly: 0

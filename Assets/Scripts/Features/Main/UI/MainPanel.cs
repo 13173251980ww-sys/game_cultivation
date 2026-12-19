@@ -33,6 +33,9 @@ public sealed class MainPanel : BasePanel
     {
         switch (controlName)
         {
+            case "SettingsButton":
+                UIMgr.Instance.ShowPanel<SettingsPanel>(E_UILayer.Top);
+                break;
             case "TimeWeather":
                 ToggleRoom();
                 break;

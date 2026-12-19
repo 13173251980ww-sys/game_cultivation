@@ -10,7 +10,8 @@ public static class AIHttpClient
         string json,
         string authorization,
         Action<string> onSuccess,
-        Action<string> onError)
+        Action<string> onError,
+        int timeoutSeconds = 60)
     {
         using UnityWebRequest request = new UnityWebRequest(url, "POST");
 
@@ -22,7 +23,7 @@ public static class AIHttpClient
         request.SetRequestHeader("Content-Type", "application/json");
         request.SetRequestHeader("Authorization", authorization);
 
-        request.timeout = 60;
+        request.timeout = timeoutSeconds;
 
         yield return request.SendWebRequest();
 
