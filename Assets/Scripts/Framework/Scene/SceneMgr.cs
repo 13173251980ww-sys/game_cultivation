@@ -9,6 +9,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class SceneMgr:BaseMgr<SceneMgr>
 {
+    [UnityEngine.Scripting.Preserve]
     private SceneMgr(){}
     
     /// <summary>

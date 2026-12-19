@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Globalization;
-using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
@@ -35,7 +34,6 @@ public sealed class TimeWeatherDisplay : MonoBehaviour
     private double tick;
     private DateTime refreshAfter;
     private bool requesting;
-    private Tween digits;
     private UnityWebRequest request;
 
     private void Awake()
@@ -66,7 +64,6 @@ public sealed class TimeWeatherDisplay : MonoBehaviour
 
     private void OnDisable()
     {
-        digits?.Kill();
         if (request != null)
         {
             request.Abort();
@@ -100,20 +97,9 @@ public sealed class TimeWeatherDisplay : MonoBehaviour
 
     private void SyncTime(DateTime now, bool immediate = false)
     {
-        digits?.Kill();
         minute = now.Hour * 60 + now.Minute;
         clock.text = now.ToString("HH:mm", CultureInfo.InvariantCulture);
         main.SyncRoom(now.Hour, immediate);
-    }
-
-    internal void RollDigits()
-    {
-        string hour = clock.text.Substring(0, 3);
-        int end = minute % 60;
-        digits = DOVirtual.Int(0, 7, .32f, step =>
-            clock.text = hour + ((end + (7 - step) * 7) % 60).ToString("00"))
-            .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject)
-            .OnKill(() => digits = null);
     }
 
     private void RefreshIfDue()

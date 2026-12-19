@@ -95,8 +95,14 @@ public class UIMgr:BaseMgr<UIMgr>
         }
         else
         {
-            // MainScene 已放置 Canvas，直接使用场景中的画布。
-            _uiCanvas = Object.FindObjectOfType<Canvas>();
+            // 开场画布会跨场景覆盖首帧。面板只能挂在当前场景自己的根画布下。
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            foreach (var canvas in Object.FindObjectsOfType<Canvas>())
+            {
+                if (!canvas.isRootCanvas || canvas.gameObject.scene != scene) continue;
+                _uiCanvas = canvas;
+                break;
+            }
         }
 
         if (_uiCanvas == null)

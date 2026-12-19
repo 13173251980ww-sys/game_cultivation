@@ -24,6 +24,7 @@ public class ActionInfo<T> : ActionInfoBase
 /// </summary>
 public class EventCenter : BaseMgr<EventCenter>
 {
+    [UnityEngine.Scripting.Preserve]
     private EventCenter(){}
     
     // 事件类型对应一组监听回调

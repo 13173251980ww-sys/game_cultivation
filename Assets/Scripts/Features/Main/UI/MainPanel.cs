@@ -7,7 +7,6 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Events;
 using UnityEngine.ResourceManagement.AsyncOperations;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public sealed class MainPanel : TweenPanel
@@ -27,16 +26,14 @@ public sealed class MainPanel : TweenPanel
     internal Vector2 ErrorPosition => belowClock + Vector2.down * (upperNotice.IsVisible ? 122 : 0);
     private string changedOutfit;
     private int outfitRequest;
+    private bool restoringOutfit;
     private bool quitting;
     private static string OutfitPreference => "CurrentOutfit." + AIMgr.Instance.Character?.Config.characterId;
     internal string CurrentOutfit { get; private set; } = OutfitRules.Default;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void OpenOnStartup()
-    {
-        if (SceneManager.GetActiveScene().name == "MainScene")
-            UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom);
-    }
+    internal RectTransform Clock => (RectTransform)timeWeather.transform.Find("TubeClock");
+    internal bool FirstFrameReady => night.HasValue && !restoringOutfit && character.HasFrame &&
+        (night == true ? nightBackground : duskBackground).HasFrame;
 
     public override void ShowMe()
     {
@@ -61,24 +58,27 @@ public sealed class MainPanel : TweenPanel
                 "ChatReceive", "WardrobeChange", "AffinityUp", "Unlock");
             string saved = PlayerPrefs.GetString(OutfitPreference, OutfitRules.Default);
             if (saved != CurrentOutfit && OutfitRules.CanWear(saved, AIMgr.Instance.Character?.Affection))
-                ChangeOutfit(saved, null);
+            {
+                restoringOutfit = true;
+                ChangeOutfit(saved, changed =>
+                {
+                    if (this == null || quitting) return;
+                    restoringOutfit = false;
+                    if (!changed) UIError.OutfitLoadFailed.Show();
+                });
+            }
         }
         Audio.ResumeBKMusic();
         var seq = BeginTransition();
         float delay = first ? .04f : .015f;
-        Motion.Enter(seq, timeWeather.transform, 0, Vector2.up * 34);
+        // 首次显示由开场时钟对位。日记和衣柜返回时仍保留原来的下滑。
+        Motion.Enter(seq, timeWeather.transform, first ? .2f : 0, first ? Vector2.zero : Vector2.up * 34);
         Motion.Enter(seq, Layout.Find("AffinityMeter"), delay, Vector2.up * 32);
         Motion.Enter(seq, gear.parent, delay * 1.7f, Vector2.up * 30);
         Motion.Enter(seq, Layout.Find("BattleButton"), delay * 2, Vector2.right * 48);
         Motion.Enter(seq, Layout.Find("DiaryButton"), delay * 3, Vector2.right * 48);
         Motion.Enter(seq, Layout.Find("WardrobeButton"), delay * 4, Vector2.right * 48);
         Motion.Enter(seq, Layout.Find("ChatBar"), delay * 4.5f, Vector2.down * 44);
-        if (first)
-        {
-            timeWeather.RollDigits();
-            Motion.Dial(seq, .04f);
-            seq.InsertCallback(.36f, () => Audio.PlaySound("ButtonBack", .5f, 1.7f));
-        }
         if (!string.IsNullOrEmpty(changedOutfit))
         {
             string outfit = changedOutfit;

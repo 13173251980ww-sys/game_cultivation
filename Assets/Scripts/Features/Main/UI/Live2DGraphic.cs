@@ -24,6 +24,7 @@ public sealed class Live2DGraphic : MaskableGraphic
     private float responseStart, responseDuration, expression;
 
     public override Texture mainTexture => atlas != null ? atlas : Texture2D.whiteTexture;
+    internal bool HasFrame { get; private set; }
 
     internal void React(int length, int delta)
     {
@@ -66,6 +67,12 @@ public sealed class Live2DGraphic : MaskableGraphic
     {
         base.OnEnable();
         RefreshModel();
+    }
+
+    protected override void OnDisable()
+    {
+        HasFrame = false;
+        base.OnDisable();
     }
 
     private void RefreshModel()
@@ -217,10 +224,12 @@ public sealed class Live2DGraphic : MaskableGraphic
         uiMesh.colors32 = colors;
         uiMesh.RecalculateBounds();
         canvasRenderer.SetMesh(uiMesh);
+        HasFrame = scale > 0 && cursor > 0 && atlas != null;
     }
 
     private void ReleaseMesh()
     {
+        HasFrame = false;
         if (uiMesh != null)
         {
             if (Application.isPlaying) Destroy(uiMesh);
