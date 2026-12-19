@@ -96,7 +96,11 @@ public static class AIChatService
                 if (memory != null && memory.QueueTurn(input, response.text))
                     AIMgr.Instance.StartCoroutine(memory.SubmitBatches());
 
-                // 不等待记忆写入或语音合成。
+                var diary = character.Diary;
+                if (diary != null && diary.AddTurn(input, response.text, character.Affection?.LevelName, DateTime.Now))
+                    AIMgr.Instance.StartCoroutine(diary.WritePending(config));
+
+                // 不等待记忆写入、日记或语音合成。
                 onSuccess?.Invoke(response.text);
             },
             onError);

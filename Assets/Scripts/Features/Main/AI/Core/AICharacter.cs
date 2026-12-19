@@ -8,6 +8,7 @@ public class AICharacter
     public AICharacterConfig Config { get; }
     public MemNetApi Memory { get; }
     public AffectionService Affection { get; }
+    public DiaryService Diary { get; }
     public bool HasRecentMessages => recentMessages.Count > 0;
     public IEnumerable<AIMessage> RecentMessages => recentMessages;
 
@@ -15,6 +16,7 @@ public class AICharacter
     {
         Config = config;
         Affection = AffectionService.Open(config);
+        Diary = DiaryService.Open(config);
         Memory = MemNetApi.Create(config.characterId);
     }
 

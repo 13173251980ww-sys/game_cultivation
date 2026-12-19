@@ -356,6 +356,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   duskBackground: {fileID: 4637863893822714257}
   nightBackground: {fileID: 8147528379633667773}
+  character: {fileID: 1089261924475975666}
 --- !u!1001 &1510633213083583936
 PrefabInstance:
   m_ObjectHideFlags: 0

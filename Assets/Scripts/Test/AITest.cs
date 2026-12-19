@@ -44,6 +44,28 @@ public class AITest : MonoBehaviour
                   $"存档 {affection.SavePath}");
     }
     
+    [ContextMenu("查看日记进度")]
+    private void ShowDiary()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.Log("请先进入运行模式。");
+            return;
+        }
+
+        var diary = AIMgr.Instance.Character?.Diary;
+        if (diary == null)
+        {
+            Debug.LogWarning("[日记] 请检查角色是否初始化并配置了角色 ID。");
+            return;
+        }
+
+        string status = diary.IsWriting ? "正在写作" : diary.CanWrite ? "等待重试" : "等待下一批对话";
+        if (diary.HasUnsavedChanges) status += "，有尚未保存的内容";
+        Debug.Log($"[日记] 已写 {diary.Entries.Count} 篇，待写 {diary.PendingTurns} 轮，" +
+                  $"每 {DiaryService.TurnsPerEntry} 轮一篇，{status}。\n存档 {diary.SavePath}");
+    }
+
     [ContextMenu("测试语音合成")]
     public void TestTTS()
     {

@@ -23,9 +23,42 @@ public sealed class Live2DGraphic : MaskableGraphic
 
     public override Texture mainTexture => atlas != null ? atlas : Texture2D.whiteTexture;
 
+    internal bool TrySetModel(CubismMoc nextMoc, Texture2D nextAtlas, CubismFadeMotionData nextIdle)
+    {
+        if (nextMoc == null || nextAtlas == null || nextIdle == null)
+            return false;
+        if (moc == nextMoc && atlas == nextAtlas && idle == nextIdle)
+            return true;
+
+        // 每套服装的网格、UV 和参数对象都属于各自的模型，只保留待机动作的时间。
+        if (model != null)
+        {
+            model.OnDynamicDrawableData -= OnModelUpdated;
+            model.gameObject.SetActive(false);
+            Destroy(model.gameObject);
+            model = null;
+        }
+        ReleaseMesh();
+        targets = null;
+        moc = nextMoc;
+        atlas = nextAtlas;
+        idle = nextIdle;
+        if (isActiveAndEnabled)
+        {
+            RefreshModel();
+            SetAllDirty();
+        }
+        return true;
+    }
+
     protected override void OnEnable()
     {
         base.OnEnable();
+        RefreshModel();
+    }
+
+    private void RefreshModel()
+    {
         if (!Application.isPlaying || moc == null)
             return;
 
@@ -160,15 +193,24 @@ public sealed class Live2DGraphic : MaskableGraphic
         canvasRenderer.SetMesh(uiMesh);
     }
 
-    protected override void OnDestroy()
+    private void ReleaseMesh()
     {
-        if (model != null)
-            model.OnDynamicDrawableData -= OnModelUpdated;
         if (uiMesh != null)
         {
             if (Application.isPlaying) Destroy(uiMesh);
             else DestroyImmediate(uiMesh);
+            uiMesh = null;
         }
+        drawables = null;
+        positions = null;
+        colors = null;
+    }
+
+    protected override void OnDestroy()
+    {
+        if (model != null)
+            model.OnDynamicDrawableData -= OnModelUpdated;
+        ReleaseMesh();
         base.OnDestroy();
     }
 }

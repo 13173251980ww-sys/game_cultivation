@@ -17,6 +17,168 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 525f4614184cba944a81a36331868879
   m_SerializeEntries:
+  - m_GUID: 06d63b273cffc9745b29c25baad36dee
+    m_Address: Wardrobe/Pose06/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit06_Bunny
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0a33ec8ceb011554d82478a338a1ef47
+    m_Address: Wardrobe/Pose03/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit03_Sailor
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0fdb7fd0f9533884da95114ec448ed5d
+    m_Address: Wardrobe/Pose06/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit06_Bunny
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 11e2aeb0aaf537c488035478a3fd8861
+    m_Address: Wardrobe/Pose04/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit04_Bomber
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 13667d6e4528d7a4cb4c8a43f72cb941
+    m_Address: Wardrobe/Pose02/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit02_MidnightLace
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15a145fdef3f4cd40994ba172593ff2a
+    m_Address: Wardrobe/Pose01/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit01_BlueRibbon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e914ae7085577d4d83a05e94e8f1617
+    m_Address: Wardrobe/Pose08/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit08_LabCoat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 447c33fa177c65c40a25e2e05ac82ae4
+    m_Address: Wardrobe/Pose02/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit02_MidnightLace
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4d0855f9a463b374ab6ec966bc60b9f6
+    m_Address: Wardrobe/Pose01/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit01_BlueRibbon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 54cc840b14062df4b93f49e3916ab696
+    m_Address: Wardrobe/Pose04/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit04_Bomber
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 591e476fcb54e464fa50b40eebe160f9
+    m_Address: Wardrobe/Pose06/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit06_Bunny
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6b20bd9a07ab50e4dbb73b273819a3e2
+    m_Address: Wardrobe/Pose08/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit08_LabCoat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 78f7c661e0a3a234c9e38a89815c6bee
+    m_Address: Wardrobe/Pose07/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit07_Aqua
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8b4cfec85d540b343a9dde0a075a7055
+    m_Address: Wardrobe/Pose03/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit03_Sailor
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8b988d470a711d04098f03ac2d61924a
+    m_Address: Wardrobe/Pose09/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit09_RoseQipao
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8ef4cb2a21916c84d8df646b53363985
+    m_Address: Wardrobe/Pose03/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit03_Sailor
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90512a8653864b1428b13dcc174f3cb1
+    m_Address: Wardrobe/Pose05/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit05_Shirt
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e9b0e73b8e29134a800f5732ebdd65b
+    m_Address: Wardrobe/Pose05/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit05_Shirt
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b293dc95e36437e4ea509d01a901325b
+    m_Address: Wardrobe/Pose04/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit04_Bomber
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b7a4e53a6ea15b142865c3464d1a92f5
+    m_Address: Wardrobe/Pose09/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit09_RoseQipao
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c1d08cbe1317cdf49bd7fe7ce223dbaa
+    m_Address: Wardrobe/Pose05/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit05_Shirt
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c908795a803f3bf41a94fa46aabb34dd
+    m_Address: Wardrobe/Pose02/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit02_MidnightLace
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d7984bbbff6a43643ad78bb06444e260
+    m_Address: Wardrobe/Pose01/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit01_BlueRibbon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e9c6fc40d8e302a40bbd3a7c57ffe4a7
+    m_Address: Wardrobe/Pose07/Moc
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit07_Aqua
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fddb205dfc4224c46941f2c1331e5a5d
+    m_Address: Wardrobe/Pose09/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit09_RoseQipao
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff61bbf63e2f21f46874aadf237b5ccb
+    m_Address: Wardrobe/Pose08/Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit08_LabCoat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff6b5bdc167dc094cae0265205d93e76
+    m_Address: Wardrobe/Pose07/Idle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Outfit07_Aqua
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fa9c6f6a58e1c60439f45b1ddacb9b90
     m_Address: WardrobePanel
     m_ReadOnly: 0

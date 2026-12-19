@@ -94,6 +94,15 @@ MonoBehaviour:
   m_LabelTable:
     m_LabelNames:
     - default
+    - Outfit01_BlueRibbon
+    - Outfit02_MidnightLace
+    - Outfit03_Sailor
+    - Outfit04_Bomber
+    - Outfit05_Shirt
+    - Outfit06_Bunny
+    - Outfit07_Aqua
+    - Outfit08_LabCoat
+    - Outfit09_RoseQipao
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: cae6041f9a3809a47a5d3f709cc6c1e4, type: 2}

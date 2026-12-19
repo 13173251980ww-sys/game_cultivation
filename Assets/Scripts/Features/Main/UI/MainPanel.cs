@@ -1,13 +1,22 @@
+using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
+using Live2D.Cubism.Core;
+using Live2D.Cubism.Framework.MotionFade;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.Events;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 
 public sealed class MainPanel : BasePanel
 {
     [SerializeField] private Live2DGraphic duskBackground;
     [SerializeField] private Live2DGraphic nightBackground;
+    [SerializeField] private Live2DGraphic character;
     private Tween roomFade;
+    private AsyncOperationHandle<IList<Object>> outfitAssets;
+    internal string CurrentOutfit { get; private set; } = "Outfit08_LabCoat";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void OpenOnStartup()
@@ -50,6 +59,40 @@ public sealed class MainPanel : BasePanel
                 break;
         }
     }
+
+    internal void ChangeOutfit(string outfit, UnityAction<bool> completed)
+    {
+        // 每张卡片的名称对应一个 Addressables 标签。资源由主界面持有，关闭衣柜不影响角色。
+        Addressables.LoadAssetsAsync<Object>(outfit, null, false).Completed += handle =>
+        {
+            var assets = handle.Result;
+            bool changed = this != null && handle.Status == AsyncOperationStatus.Succeeded &&
+                character.TrySetModel(assets.OfType<CubismMoc>().FirstOrDefault(),
+                    assets.OfType<Texture2D>().FirstOrDefault(),
+                    assets.OfType<CubismFadeMotionData>().FirstOrDefault());
+            if (changed)
+            {
+                ReleaseOutfit();
+                outfitAssets = handle;
+                CurrentOutfit = outfit;
+            }
+            else
+            {
+                Addressables.Release(handle);
+                if (this != null)
+                    Debug.LogError($"换装失败，请检查 {outfit} 的模型、贴图和待机动作。");
+            }
+            completed(changed);
+        };
+    }
+
+    private void ReleaseOutfit()
+    {
+        if (outfitAssets.IsValid())
+            Addressables.Release(outfitAssets);
+    }
+
+    private void OnDestroy() => ReleaseOutfit();
 
     private void ToggleRoom()
     {

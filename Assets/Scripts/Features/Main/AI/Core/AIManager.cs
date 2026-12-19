@@ -21,8 +21,11 @@ public class AIMgr: SingletonMono<AIMgr>
         Config = config;
         if (Character?.Config != characterConfig)
         {
-            Character?.Affection?.SaveIfNeeded();
+            SaveCharacter();
             Character = new AICharacter(characterConfig);
+            // 上次退出时可能还有一篇正在写。明确失败的请求留给下一批或手动重试。
+            if (Character.Diary?.ShouldResume == true)
+                StartCoroutine(Character.Diary.WritePending(config));
         }
         CharacterUpdated?.Invoke();
     }
@@ -61,10 +64,16 @@ public class AIMgr: SingletonMono<AIMgr>
             }));
     }
 
-    private void OnApplicationPause(bool paused)
+    private void SaveCharacter()
     {
-        if (paused) Character?.Affection?.SaveIfNeeded();
+        Character?.Affection?.SaveIfNeeded();
+        Character?.Diary?.SaveIfNeeded();
     }
 
-    private void OnApplicationQuit() => Character?.Affection?.SaveIfNeeded();
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveCharacter();
+    }
+
+    private void OnApplicationQuit() => SaveCharacter();
 }
