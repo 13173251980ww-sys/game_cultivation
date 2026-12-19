@@ -99,14 +99,6 @@
     {
       "Id": "PartMouth",
       "Name": "嘴巴"
-    },
-    {
-      "Id": "PartOliveChair",
-      "Name": "橄榄绿座椅"
-    },
-    {
-      "Id": "PartContact",
-      "Name": "着地阴影"
     }
   ]
 }

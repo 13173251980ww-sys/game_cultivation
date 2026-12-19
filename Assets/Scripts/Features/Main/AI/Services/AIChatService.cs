@@ -92,8 +92,8 @@ public static class AIChatService
                 }
 
                 character.AddTurn(input, JsonUtility.ToJson(response));
-                if (memory != null)
-                    AIMgr.Instance.StartCoroutine(memory.Remember(input, response.text));
+                if (memory != null && memory.QueueTurn(input, response.text))
+                    AIMgr.Instance.StartCoroutine(memory.SubmitBatches());
 
                 // 不等待记忆写入或语音合成。
                 onSuccess?.Invoke(response.text);

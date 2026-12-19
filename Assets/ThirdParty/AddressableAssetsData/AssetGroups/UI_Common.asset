@@ -18,57 +18,57 @@ MonoBehaviour:
   m_GUID: 106977af7b63a3c48a74e450f2b123ef
   m_SerializeEntries:
   - m_GUID: 198ada028d1734643aa971d8033bf99d
-    m_Address: Assets/ArtRes/UI/Fonts/InkSerifSC.ttf
+    m_Address: InkSerifSC
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2ca915ed5dc64a14aad896d527a01052
-    m_Address: Assets/ArtRes/UI/Sprites/GearStamp.png
+    m_Address: GearStamp
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 457fed3161cd814439323346bf318b04
-    m_Address: Assets/ArtRes/UI/Fonts/SignalTube.ttf
+    m_Address: SignalTube
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 89c50f33dc2d57445ab1281d1b2d94ab
-    m_Address: Assets/ArtRes/UI/Sprites/Ribbon.png
+    m_Address: Ribbon
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8eb6209442a317449bef2bb840ff4f59
-    m_Address: Assets/ArtRes/UI/Sprites/Console.png
+    m_Address: Console
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 93f065a3d69c7ef47838b7d000ff3044
-    m_Address: Assets/ArtRes/UI/Sprites/Journal.png
+    m_Address: Journal
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 958388622e3f39a4db40f5a016c0cb62
-    m_Address: Assets/ArtRes/UI/Sprites/Paper.png
+    m_Address: Paper
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ac9ed90832eb7ce40bd94f31105b6806
-    m_Address: Assets/ArtRes/UI/Sprites/TubeGlass.png
+    m_Address: TubeGlass
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b9997b34190efd54489115f0f67f5765
-    m_Address: Assets/ArtRes/UI/Sprites/Key.png
+    m_Address: Key
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: efc182cbf6eac604fb4343353d6be965
-    m_Address: Assets/ArtRes/UI/Sprites/Leave.png
+    m_Address: Leave
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fb44aab8b5bda3e4ea67af7b7f35c8ba
-    m_Address: Assets/ArtRes/UI/Sprites/InstrumentField.png
+    m_Address: InstrumentField
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

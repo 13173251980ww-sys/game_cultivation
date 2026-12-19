@@ -17,7 +17,8 @@ public class AIMgr: SingletonMono<AIMgr>
         }
 
         Config = config;
-        Character = new AICharacter(characterConfig);
+        if (Character?.Config != characterConfig)
+            Character = new AICharacter(characterConfig);
     }
     
     public void Chat(

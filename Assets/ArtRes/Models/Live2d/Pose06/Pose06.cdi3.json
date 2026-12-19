@@ -99,10 +99,6 @@
     {
       "Id": "PartMouth",
       "Name": "嘴巴"
-    },
-    {
-      "Id": "PartContact",
-      "Name": "着地阴影"
     }
   ]
 }
