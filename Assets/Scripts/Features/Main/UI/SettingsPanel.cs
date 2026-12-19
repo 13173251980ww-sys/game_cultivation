@@ -16,6 +16,10 @@ public sealed class SettingsPanel : BasePanel
                 ToggleKeyVisibility("DeepSeekKeyInput", controlName);
                 break;
 
+            case "MemNetKeyVisibilityButton":
+                ToggleKeyVisibility("MemNetKeyInput", controlName);
+                break;
+
             case "DashScopeKeyVisibilityButton":
                 ToggleKeyVisibility("DashScopeKeyInput", controlName);
                 break;

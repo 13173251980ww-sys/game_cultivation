@@ -19,4 +19,7 @@ public class AICharacterConfig : ScriptableObject
     
     [Header("语音设定")]
     public string voiceId;
+
+    [Header("好感度配置")]
+    public AffectionConfig affectionConfig;
 }

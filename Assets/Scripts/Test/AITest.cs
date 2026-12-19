@@ -19,7 +19,29 @@ public class AITest : MonoBehaviour
         AIMgr.Instance.Chat(input, reply =>
         {
             Debug.Log("AI回答：" + reply);
+            ShowAffection();
         });
+    }
+
+    [ContextMenu("查看好感度")]
+    private void ShowAffection()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.Log("请先进入运行模式。");
+            return;
+        }
+
+        var affection = AIMgr.Instance.Character?.Affection;
+        if (affection == null)
+        {
+            Debug.LogWarning("[好感度] 角色尚未初始化或未绑定配置。");
+            return;
+        }
+
+        Debug.Log($"[好感度] {affection.LevelName} {affection.Value}/{affection.MaxValue}，" +
+                  $"最近一次变化 {affection.LastDelta:+0;-0;0}（{affection.LastReason}），今日增加 {affection.TodayGain}/{affection.DailyLimit}\n" +
+                  $"存档 {affection.SavePath}");
     }
     
     [ContextMenu("测试语音合成")]

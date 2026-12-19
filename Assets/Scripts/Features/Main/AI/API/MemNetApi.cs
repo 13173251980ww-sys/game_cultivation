@@ -28,29 +28,14 @@ public sealed class MemNetApi
 
     public static MemNetApi Create(string characterId)
     {
-        const string variable = "MEMNETAI_API_KEY";
-        string key = Environment.GetEnvironmentVariable(variable);
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-        // Hub 可能在配置密钥之前就已启动，新启动的游戏进程也可能继承旧的环境。
-        if (string.IsNullOrWhiteSpace(key))
-        {
-            try
-            {
-                key = Environment.GetEnvironmentVariable(variable, EnvironmentVariableTarget.User);
-            }
-            catch (Exception ex) when (ex is NotSupportedException || ex is System.Security.SecurityException)
-            {
-                Debug.LogWarning("[MemNet] 无法读取 Windows 用户环境变量，请重启启动器。");
-            }
-        }
-#endif
+        string key = AIKeyProvider.Read("MEMNETAI_API_KEY");
         if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(characterId))
         {
             Debug.LogWarning("[MemNet] 缺少 MEMNETAI_API_KEY 或角色 ID，已跳过长期记忆。");
             return null;
         }
 
-        return new MemNetApi(characterId.Trim(), key.Trim());
+        return new MemNetApi(characterId.Trim(), key);
     }
 
     // 读。没有返回可用回忆时，调用方继续用原始输入聊天。

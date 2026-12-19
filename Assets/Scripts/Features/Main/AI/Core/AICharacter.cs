@@ -7,11 +7,14 @@ public class AICharacter
 
     public AICharacterConfig Config { get; }
     public MemNetApi Memory { get; }
+    public AffectionService Affection { get; }
+    public bool HasRecentMessages => recentMessages.Count > 0;
     public IEnumerable<AIMessage> RecentMessages => recentMessages;
 
     public AICharacter(AICharacterConfig config)
     {
         Config = config;
+        Affection = AffectionService.Open(config);
         Memory = MemNetApi.Create(config.characterId);
     }
 

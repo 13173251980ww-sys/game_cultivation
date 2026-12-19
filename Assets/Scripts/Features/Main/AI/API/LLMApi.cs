@@ -10,8 +10,7 @@ public static class LLMApi
         Action<string> onSuccess,
         Action<string> onError)
     {
-        string apiKey = Environment.GetEnvironmentVariable(
-            "DEEPSEEK_API_KEY");
+        string apiKey = AIKeyProvider.Read("DEEPSEEK_API_KEY");
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {

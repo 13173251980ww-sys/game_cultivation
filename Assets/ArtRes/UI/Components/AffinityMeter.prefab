@@ -78,7 +78,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 68
+  m_Text: 10
 --- !u!1 &2505962030576430330
 GameObject:
   m_ObjectHideFlags: 0
@@ -203,7 +203,7 @@ MonoBehaviour:
   m_MinValue: 0
   m_MaxValue: 100
   m_WholeNumbers: 0
-  m_Value: 68
+  m_Value: 10
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -277,7 +277,7 @@ MonoBehaviour:
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 0
-  m_FillAmount: 0.68
+  m_FillAmount: 0.1
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
@@ -447,6 +447,7 @@ GameObject:
   - component: {fileID: 1988333770838624392}
   - component: {fileID: 3547132228950456543}
   - component: {fileID: 6414792342702232454}
+  - component: {fileID: 783952765179858445}
   m_Layer: 5
   m_Name: AffinityMeter
   m_TagString: Untagged
@@ -515,3 +516,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &783952765179858445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8578761879738862747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48cd2fe9ed024e20aed0a50457fb13df, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  bar: {fileID: 8075708854341853614}
+  valueText: {fileID: 7699846289952011878}

@@ -7,6 +7,8 @@ public class AIMgr: SingletonMono<AIMgr>
     public AIConfig Config { get; private set; }
     
     public AICharacter Character { get; private set; }
+    public bool IsWaitingForReply { get; private set; }
+    public event Action CharacterUpdated;
 
     public void Init(AIConfig config, AICharacterConfig characterConfig)
     {
@@ -18,7 +20,11 @@ public class AIMgr: SingletonMono<AIMgr>
 
         Config = config;
         if (Character?.Config != characterConfig)
+        {
+            Character?.Affection?.SaveIfNeeded();
             Character = new AICharacter(characterConfig);
+        }
+        CharacterUpdated?.Invoke();
     }
     
     public void Chat(
@@ -34,11 +40,31 @@ public class AIMgr: SingletonMono<AIMgr>
             return;
         }
         
-        StartCoroutine(AIChatService.Chat(
-            Config,
-            Character,
-            input,
-            onSuccess,
-            onError));
+        if (IsWaitingForReply)
+        {
+            onError("请等上一条消息回复后再发送");
+            return;
+        }
+
+        IsWaitingForReply = true;
+        StartCoroutine(AIChatService.Chat(Config, Character, input,
+            reply =>
+            {
+                IsWaitingForReply = false;
+                CharacterUpdated?.Invoke();
+                onSuccess?.Invoke(reply);
+            },
+            error =>
+            {
+                IsWaitingForReply = false;
+                onError(error);
+            }));
     }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) Character?.Affection?.SaveIfNeeded();
+    }
+
+    private void OnApplicationQuit() => Character?.Affection?.SaveIfNeeded();
 }

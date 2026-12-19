@@ -11,8 +11,7 @@ public static class TTSApi
         Action<string> onSuccess,
         Action<string> onError)
     {
-        string apiKey = Environment.GetEnvironmentVariable(
-            "DASHSCOPE_API_KEY");
+        string apiKey = AIKeyProvider.Read("DASHSCOPE_API_KEY");
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {
