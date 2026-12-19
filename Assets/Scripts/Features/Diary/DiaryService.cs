@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class DiaryService
 {
     public const int TurnsPerEntry = 8;
-    internal delegate IEnumerator Writer(AIConfig config, LLMRequest request, Action<string> success);
+    internal delegate IEnumerator Writer(AIConfig config, DiaryRequest request, Action<string> success);
 
     private readonly AICharacterConfig character;
     private readonly DiaryStore store;
@@ -37,7 +37,7 @@ public sealed class DiaryService
     {
         this.character = character;
         this.store = store;
-        this.writer = writer ?? LLMApi.Chat;
+        this.writer = writer ?? LLMApi.WriteDiary;
         data = store.Load(out bool recovered);
         if (recovered) Save();
     }

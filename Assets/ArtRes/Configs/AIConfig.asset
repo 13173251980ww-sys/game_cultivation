@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bc2cc4cfda04790a08dd6cff43fd8b0, type: 3}
   m_Name: AIConfig
   m_EditorClassIdentifier: 
+  dialogueUrl: https://api.deepseek.com/beta/chat/completions
   llmUrl: https://api.deepseek.com/chat/completions
   llmModel: deepseek-flash
   temperature: 0.8

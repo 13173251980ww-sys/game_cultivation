@@ -18,7 +18,7 @@ public static class AIChatService
         Action<string> onSuccess)
     {
         // 创建请求
-        LLMRequest request = new LLMRequest
+        var request = new DialogueRequest
         {
             model = config.llmModel,
             temperature = config.temperature
@@ -51,25 +51,9 @@ public static class AIChatService
         request.messages.Add(new AIMessage("user", userContent));
 
         // 底层已把失败原因交给统一提示。只有成功回复才进入结算流程。
-        string result = null;
-        yield return LLMApi.Chat(config, request, json => result = json);
-        if (result == null) yield break;
-
-        AIResponse response;
-        try
-        {
-            response = JsonUtility.FromJson<AIResponse>(result);
-        }
-        catch (ArgumentException)
-        {
-            UIError.ReplyInvalid.Show();
-            yield break;
-        }
-        if (string.IsNullOrWhiteSpace(response?.text))
-        {
-            UIError.ReplyTextMissing.Show();
-            yield break;
-        }
+        AIResponse response = null;
+        yield return LLMApi.Chat(config, request, value => response = value);
+        if (response == null) yield break;
 
         // 本轮已经按原关系生成回答，结算后的阶段从下一轮开始生效。
         character.Affection?.ApplyTurn(input, response.affectionEvent, hasContext);

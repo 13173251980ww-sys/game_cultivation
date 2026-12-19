@@ -19,10 +19,10 @@ public static class DiaryChecks
         character.personality = "喜欢观察植物的园艺师";
         config.llmModel = "offline";
         var warnings = new List<string>();
-        var requests = new List<LLMRequest>();
+        var requests = new List<DiaryRequest>();
         string reply = "{\"body\":\"我今天看见了一株风信子。\"}";
         var start = new DateTime(2026, 12, 19, 23, 53, 0);
-        IEnumerator Write(AIConfig _, LLMRequest request, Action<string> success)
+        IEnumerator Write(AIConfig _, DiaryRequest request, Action<string> success)
         {
             requests.Add(request);
             if (reply != null) success(reply);
@@ -56,6 +56,9 @@ public static class DiaryChecks
             Expect(book.Entries.Count == 1 && book.PendingTurns == 1 && !book.IsWriting, "只结算前八轮");
             Expect(book.Entries[0].time == "2026-12-20 00:01", "跨日按第八轮落款");
             string material = requests[0].messages[1].content;
+            var json = JsonUtility.ToJson(requests[0]);
+            Expect(json.Contains("\"response_format\":{\"type\":\"json_object\"}") &&
+                   !json.Contains("\"tools\"") && !json.Contains("\"tool_choice\""), "日记保持原 JSON 协议");
             Expect(material.Contains("问题01") && material.Contains("回答08") && !material.Contains("问题09"), "第一批素材范围");
             Expect(requests[0].messages.Count == 2 && requests[0].messages[0].content.Contains("林舟") &&
                    requests[0].messages[0].content.Contains("朋友"), "角色和关系阶段");

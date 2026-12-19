@@ -18,7 +18,7 @@ internal static class DiaryWriter
         public string body;
     }
 
-    internal static LLMRequest CreateRequest(AIConfig config, AICharacterConfig character, List<DiaryTurn> batch)
+    internal static DiaryRequest CreateRequest(AIConfig config, AICharacterConfig character, List<DiaryTurn> batch)
     {
         var last = batch[batch.Count - 1];
         var prompt = new StringBuilder();
@@ -34,7 +34,7 @@ internal static class DiaryWriter
         prompt.AppendLine("日常小事也可以写得很短。不要编造共同经历、替对方揣测动机或擅自认定恋爱关系。不要逐句复述聊天，不要记录密码、联系方式等隐私。");
         prompt.AppendLine("只输出一个合法 JSON 对象，唯一字段 body 是简体中文正文。约 100 到 180 字，分成两三段，段间用 \\n 分隔。省略标题、日期、署名、旁白和 Markdown。");
 
-        var request = new LLMRequest { model = config.llmModel, temperature = config.temperature };
+        var request = new DiaryRequest { model = config.llmModel, temperature = config.temperature };
         request.messages.Add(new AIMessage("system", prompt.ToString()));
         request.messages.Add(new AIMessage("user", JsonUtility.ToJson(new Material { turns = batch })));
         return request;

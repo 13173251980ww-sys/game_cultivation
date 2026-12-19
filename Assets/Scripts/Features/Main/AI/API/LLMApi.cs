@@ -4,10 +4,30 @@ using UnityEngine;
 
 public static class LLMApi
 {
-    public static IEnumerator Chat(
-        AIConfig config,
-        LLMRequest request,
-        Action<string> onSuccess)
+    internal static IEnumerator Chat(AIConfig config, DialogueRequest request, Action<AIResponse> onSuccess)
+    {
+        return Send(config.dialogueUrl, request, choice =>
+        {
+            if (AIResponse.TryRead(choice, out var reply, out var error)) onSuccess(reply);
+            else error.Show();
+        });
+    }
+
+    internal static IEnumerator WriteDiary(AIConfig config, DiaryRequest request, Action<string> onSuccess)
+    {
+        return Send(config.llmUrl, request, choice =>
+        {
+            var message = choice.message;
+            if (string.IsNullOrWhiteSpace(message.content))
+            {
+                (string.IsNullOrWhiteSpace(message.role) ? UIError.ReplyInvalid : UIError.ReplyEmpty).Show();
+                return;
+            }
+            onSuccess(message.content);
+        });
+    }
+
+    private static IEnumerator Send(string url, LLMRequest request, Action<LLMResponse.Choice> onSuccess)
     {
         string apiKey = AIKeyProvider.Read("DEEPSEEK_API_KEY");
 
@@ -20,7 +40,7 @@ public static class LLMApi
         string json = JsonUtility.ToJson(request);
 
         yield return AIHttpClient.Post(
-            config.llmUrl,
+            url,
             json,
             "Bearer " + apiKey,
             result =>
@@ -38,21 +58,14 @@ public static class LLMApi
                 }
 
                 if (response?.choices == null ||
-                    response.choices.Length == 0 ||
+                    response.choices.Length != 1 ||
                     response.choices[0]?.message == null)
                 {
                     UIError.ReplyInvalid.Show();
                     return;
                 }
 
-                var message = response.choices[0].message;
-                if (string.IsNullOrWhiteSpace(message.content))
-                {
-                    // JsonUtility 可能把 null 元素还原成字段全空的对象。
-                    (string.IsNullOrWhiteSpace(message.role) ? UIError.ReplyInvalid : UIError.ReplyEmpty).Show();
-                    return;
-                }
-                onSuccess?.Invoke(message.content);
+                onSuccess(response.choices[0]);
             },
             UIError.ChatFailed);
     }

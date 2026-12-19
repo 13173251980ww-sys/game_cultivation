@@ -19,6 +19,7 @@ public static class AffectionChecks
 
         try
         {
+            CheckDialogue();
             var service = Open(store);
             Expect(service.Value == 10 && service.Level == AffectionLevel.Stranger, "初始好感度");
             var levels = (AffectionLevel[])Enum.GetValues(typeof(AffectionLevel));
@@ -104,6 +105,65 @@ public static class AffectionChecks
         }
 
         Debug.Log("[好感度] 离线验证通过，已验证临时存档损坏后的备份恢复，未修改玩家数据。");
+    }
+
+    private static void CheckDialogue()
+    {
+        LLMRequest request = new DialogueRequest { model = "test" };
+        var json = JsonUtility.ToJson(request);
+        Expect(json.Contains("\"strict\":true") && json.Contains("\"additionalProperties\":false") &&
+               json.Contains("\"required\":[\"affectionEvent\",\"text\",\"voiceText\"]") &&
+               json.Contains("\"thinking\":{\"type\":\"disabled\"}") &&
+               json.Contains("\"tool_choice\":{\"type\":\"function\",\"function\":{\"name\":\"reply_to_player\"}}") &&
+               !json.Contains("\"response_format\""), "对话强制单个函数，三项参数必填");
+        var events = Enum.GetNames(typeof(AffectionEvent));
+        Expect(json.Contains("\"enum\":[\"" + string.Join("\",\"", events) + "\"]"), "互动标签枚举实际写入 JSON");
+
+        // 和服务端一致，arguments 是嵌套 JSON 字符串，content 可为空。
+        const string envelope = "{\"choices\":[{\"finish_reason\":\"tool_calls\",\"message\":{\"role\":\"assistant\"," +
+            "\"content\":null,\"tool_calls\":[{\"type\":\"function\",\"function\":{\"name\":\"reply_to_player\"," +
+            "\"arguments\":\"{\\\"affectionEvent\\\":\\\"Care\\\",\\\"text\\\":\\\"谢谢\\\",\\\"voiceText\\\":\\\"ありがとう\\\"}\"}}]}}]}";
+        var choice = JsonUtility.FromJson<LLMResponse>(envelope).choices[0];
+        Expect(AIResponse.TryRead(choice, out var reply, out _) && reply.affectionEvent == "Care" &&
+               reply.text == "谢谢" && reply.voiceText == "ありがとう", "读取一次完整互动");
+        var call = choice.message.tool_calls[0];
+        string original = call.function.arguments;
+        foreach (string tag in events)
+        {
+            call.function.arguments = original.Replace("Care", tag);
+            Expect(AIResponse.TryRead(choice, out var value, out _) && value.affectionEvent == tag, "有效标签 " + tag);
+        }
+
+        void Reject(string reason)
+        {
+            Expect(!AIResponse.TryRead(choice, out var invalid, out _) && invalid == null, reason);
+        }
+        foreach (string bad in new[] { "", "1", "care", "Unknown", "Care, Listen" })
+        {
+            call.function.arguments = original.Replace("Care", bad);
+            Reject("无效标签 " + bad);
+        }
+        call.function.arguments = original.Replace("谢谢", " ");
+        Reject("缺少中文");
+        call.function.arguments = original.Replace("ありがとう", "");
+        Reject("缺少日语");
+        call.function.arguments = "{";
+        Reject("参数损坏");
+        call.function.arguments = reply.ToDialogueJson();
+        Expect(!AIResponse.TryRead(choice, out _, out var error) && error == UIError.InteractionInvalid, "缺少互动标签");
+        call.function.arguments = original;
+        choice.finish_reason = "length";
+        Reject("生成被截断");
+        choice.finish_reason = "tool_calls";
+        call.function.name = "unknown";
+        Reject("错误的函数名");
+        call.function.name = DialogueRequest.FunctionName;
+        choice.message.tool_calls = new[] { call, call };
+        Reject("重复调用不能重复结算");
+        choice.message.tool_calls = null;
+        choice.message.content = reply.ToDialogueJson();
+        choice.finish_reason = "stop";
+        Reject("只返回旧版台词不能静默计零");
     }
 
     private static void Expect(bool passed, string name)
