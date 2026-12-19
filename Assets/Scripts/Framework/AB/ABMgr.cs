@@ -14,18 +14,23 @@ public class ABMgr : BaseMgr<ABMgr>
     /// <summary>
     /// 异步实例化指定地址的 Addressables 资源。
     /// </summary>
-    public void InstantiateAsync(string name,UnityAction<GameObject> callback) 
+    public void InstantiateAsync(string name, UnityAction<GameObject> callback, UnityAction onFailure = null)
     {
-        MonoMgr.Instance.StartCoroutine(ReallyInstantiateAsync(name,callback));
+        MonoMgr.Instance.StartCoroutine(ReallyInstantiateAsync(name, callback, onFailure));
     }
     
-    IEnumerator ReallyInstantiateAsync(string name,UnityAction<GameObject> callback)
+    IEnumerator ReallyInstantiateAsync(string name, UnityAction<GameObject> callback, UnityAction onFailure)
     {
         var handle=Addressables.InstantiateAsync(name);
         yield return handle;
         if (handle.Status == AsyncOperationStatus.Succeeded)
         {
             callback?.Invoke(handle.Result);
+        }
+        else
+        {
+            Addressables.Release(handle);
+            onFailure?.Invoke();
         }
     }
     

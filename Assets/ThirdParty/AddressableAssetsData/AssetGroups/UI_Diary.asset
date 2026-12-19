@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI_Diary
+  m_EditorClassIdentifier: 
+  m_GroupName: UI_Diary
+  m_Data:
+    m_SerializedData: []
+  m_GUID: cc3b394d34463594f84402711387f470
+  m_SerializeEntries:
+  - m_GUID: c6c1fdcd456c3674e8ac091620313ef3
+    m_Address: DiaryPanel
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 04279d0f1f883454ca1d2fa2874faf0d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: b5b538e12140beb4abe845c3ada0c3a9, type: 2}
+    - {fileID: 11400000, guid: 02b2cf9f80585e049899ca72659168d5, type: 2}

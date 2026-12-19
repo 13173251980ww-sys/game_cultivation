@@ -47,28 +47,77 @@ public class UIMgr:BaseMgr<UIMgr>
     
     private UIMgr()
     {
-        // 从 Resources 加载 UI 基础设施，并在场景切换时保留
-        GameObject canvasObj = Object.Instantiate(Resources.Load<GameObject>("UI/Canvas"));
-        _uiCanvas = canvasObj.GetComponent<Canvas>();
-        Object.DontDestroyOnLoad(canvasObj);
-        
-        GameObject cameraObj = Object.Instantiate(Resources.Load<GameObject>("UI/uiCamera"));
-        _uiCamera = cameraObj.GetComponent<Camera>();
-        Object.DontDestroyOnLoad(cameraObj);
-        
-        GameObject eventSystemObj = Object.Instantiate(Resources.Load<GameObject>("UI/EventSystem"));
-        _eventSystem = eventSystemObj.GetComponent<EventSystem>();
-        Object.DontDestroyOnLoad(eventSystemObj);
-        
-        // 将 UI 相机绑定到 Canvas
-        _uiCanvas.worldCamera = _uiCamera;
-        
-        // 查找各层级父节点，后续面板挂载到对应节点
-        Transform canvasTrans = canvasObj.transform;
-        _bottomLayer = canvasTrans.Find("Bottom");
-        _middleLayer = canvasTrans.Find("Middle");
-        _topLayer = canvasTrans.Find("Top");
-        _systemLayer = canvasTrans.Find("System");
+        InitializeCanvas();
+    }
+
+    private bool InitializeCanvas()
+    {
+        if (_uiCanvas != null)
+            return true;
+
+        _panelDic.Clear();
+        var canvasPrefab = Resources.Load<GameObject>("UI/Canvas");
+        if (canvasPrefab != null)
+        {
+            var canvasObj = Object.Instantiate(canvasPrefab);
+            _uiCanvas = canvasObj.GetComponent<Canvas>();
+            Object.DontDestroyOnLoad(canvasObj);
+
+            var cameraPrefab = Resources.Load<GameObject>("UI/uiCamera");
+            if (cameraPrefab != null)
+            {
+                var cameraObj = Object.Instantiate(cameraPrefab);
+                _uiCamera = cameraObj.GetComponent<Camera>();
+                Object.DontDestroyOnLoad(cameraObj);
+                _uiCanvas.worldCamera = _uiCamera;
+            }
+        }
+        else
+        {
+            // MainScene 已放置 Canvas，直接使用场景中的画布。
+            _uiCanvas = Object.FindObjectOfType<Canvas>();
+        }
+
+        if (_uiCanvas == null)
+        {
+            Debug.LogError("UIMgr 找不到 Canvas。");
+            return false;
+        }
+
+        _eventSystem = EventSystem.current;
+        if (_eventSystem == null)
+        {
+            var eventSystemPrefab = Resources.Load<GameObject>("UI/EventSystem");
+            if (eventSystemPrefab != null)
+            {
+                var eventSystemObj = Object.Instantiate(eventSystemPrefab);
+                _eventSystem = eventSystemObj.GetComponent<EventSystem>();
+                Object.DontDestroyOnLoad(eventSystemObj);
+            }
+        }
+
+        _bottomLayer = GetOrCreateLayer("Bottom");
+        _middleLayer = GetOrCreateLayer("Middle");
+        _topLayer = GetOrCreateLayer("Top");
+        _systemLayer = GetOrCreateLayer("System");
+        return true;
+    }
+
+    private Transform GetOrCreateLayer(string layerName)
+    {
+        var existing = _uiCanvas.transform.Find(layerName);
+        if (existing != null)
+            return existing;
+
+        var layer = new GameObject(layerName, typeof(RectTransform));
+        layer.layer = _uiCanvas.gameObject.layer;
+        var rect = (RectTransform)layer.transform;
+        rect.SetParent(_uiCanvas.transform, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return rect;
     }
 
     /// <summary>
@@ -77,16 +126,22 @@ public class UIMgr:BaseMgr<UIMgr>
     /// </summary>
     /// <param name="layer">面板所属的 UI 层级</param>
     /// <param name="callback">面板显示后执行的回调</param>
-    public void ShowPanel<T>(E_UILayer layer,UnityAction<T> callback=null) where T : BasePanel
+    /// <param name="onFailure">无法加载面板时执行的回调</param>
+    public void ShowPanel<T>(E_UILayer layer, UnityAction<T> callback = null, UnityAction onFailure = null)
+        where T : BasePanel
     {
+        if (!InitializeCanvas())
+        {
+            onFailure?.Invoke();
+            return;
+        }
+
         // 使用面板类型名作为缓存键和资源地址
         string panelName = typeof(T).Name;
-        T panel=null;
-        
         // 已有实例时直接显示并执行回调
-        if (_panelDic.ContainsKey(panelName))
+        if (_panelDic.TryGetValue(panelName, out var cachedPanel) && cachedPanel != null)
         {
-            panel = _panelDic[panelName] as T;
+            var panel = (T)cachedPanel;
             panel.ShowMe();
             callback?.Invoke(panel);
             return;
@@ -95,28 +150,58 @@ public class UIMgr:BaseMgr<UIMgr>
         // 尚无实例时，通过 Addressables 异步创建面板
         ABMgr.Instance.InstantiateAsync(panelName, (panelObj) =>
         {
-            panel = panelObj.GetComponent<T>();
+            var panel = panelObj.GetComponent<T>();
+            var parent = GetLayerFather(layer);
+            if (panel == null || parent == null)
+            {
+                ABMgr.Instance.RealeaseInstanceAsync(panelObj);
+                Debug.LogError($"无法显示 {panelName}，请检查预制体脚本和 UI 层级。");
+                onFailure?.Invoke();
+                return;
+            }
             
             // 异步加载期间可能有另一请求先创建了同名面板。
             // 此时释放当前重复实例，显示已缓存的面板。
-            if (_panelDic.TryGetValue(panelName, out var existingPanel))
+            if (_panelDic.TryGetValue(panelName, out var existingPanel) && existingPanel != null)
             {
                 ABMgr.Instance.RealeaseInstanceAsync(panelObj);
                 
-                var panel = (T)existingPanel;
-                panel.ShowMe();
-                callback?.Invoke(panel);
+                var existing = (T)existingPanel;
+                existing.ShowMe();
+                callback?.Invoke(existing);
                 return;
             }
             
             // 缓存新面板，挂载到指定层级并显示
-            _panelDic.Add(panelName, panel);
+            _panelDic[panelName] = panel;
             
-            panelObj.transform.SetParent(GetLayerFather(layer), false);
+            panelObj.transform.SetParent(parent, false);
             panel.ShowMe();
             
             // 将面板交给调用方，便于设置数据
             callback?.Invoke(panel);
+        }, onFailure);
+    }
+
+    internal void Navigate<TFrom, TTo>(TFrom current, E_UILayer layer, bool keepCurrent = false)
+        where TFrom : BasePanel
+        where TTo : BasePanel
+    {
+        var group = current.GetComponent<CanvasGroup>();
+        if (!group.interactable)
+            return;
+
+        group.interactable = false;
+        ShowPanel<TTo>(layer, _ =>
+        {
+            if (GetPanel<TFrom>() == current)
+                HidePanel<TFrom>(isDelete: !keepCurrent);
+            else if (current != null)
+                current.HideMe();
+        }, () =>
+        {
+            if (group != null)
+                group.interactable = true;
         });
     }
 

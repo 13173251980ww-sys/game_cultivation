@@ -1,0 +1,112 @@
+{
+  "Version": 3,
+  "Parameters": [
+    {
+      "Id": "ParamAngleX",
+      "GroupId": "",
+      "Name": "头部左右"
+    },
+    {
+      "Id": "ParamAngleY",
+      "GroupId": "",
+      "Name": "头部上下"
+    },
+    {
+      "Id": "ParamAngleZ",
+      "GroupId": "",
+      "Name": "头部侧倾"
+    },
+    {
+      "Id": "ParamBodyAngleX",
+      "GroupId": "",
+      "Name": "身体摆动"
+    },
+    {
+      "Id": "ParamBreath",
+      "GroupId": "",
+      "Name": "呼吸"
+    },
+    {
+      "Id": "ParamHairSwing",
+      "GroupId": "",
+      "Name": "发梢摆动"
+    },
+    {
+      "Id": "ParamEyeLOpen",
+      "GroupId": "",
+      "Name": "左眼开合"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "GroupId": "",
+      "Name": "右眼开合"
+    },
+    {
+      "Id": "ParamEyeBallX",
+      "GroupId": "",
+      "Name": "视线左右"
+    },
+    {
+      "Id": "ParamEyeBallY",
+      "GroupId": "",
+      "Name": "视线上下"
+    },
+    {
+      "Id": "ParamMouthOpenY",
+      "GroupId": "",
+      "Name": "嘴巴开合"
+    },
+    {
+      "Id": "ParamMouthForm",
+      "GroupId": "",
+      "Name": "嘴角弧度"
+    },
+    {
+      "Id": "ParamMouthRound",
+      "GroupId": "",
+      "Name": "嘴唇展宽／收圆"
+    },
+    {
+      "Id": "ParamHairDrift",
+      "GroupId": "",
+      "Name": "发梢余摆"
+    },
+    {
+      "Id": "ParamEyeLight",
+      "GroupId": "",
+      "Name": "瞳光"
+    },
+    {
+      "Id": "ParamClothSwing",
+      "GroupId": "",
+      "Name": "衣料摆动"
+    }
+  ],
+  "ParameterGroups": [],
+  "Parts": [
+    {
+      "Id": "PartFigure",
+      "Name": "人物"
+    },
+    {
+      "Id": "PartEyeR",
+      "Name": "右眼"
+    },
+    {
+      "Id": "PartEyeL",
+      "Name": "左眼"
+    },
+    {
+      "Id": "PartMouth",
+      "Name": "嘴巴"
+    },
+    {
+      "Id": "PartOliveChair",
+      "Name": "橄榄绿座椅"
+    },
+    {
+      "Id": "PartContact",
+      "Name": "着地阴影"
+    }
+  ]
+}

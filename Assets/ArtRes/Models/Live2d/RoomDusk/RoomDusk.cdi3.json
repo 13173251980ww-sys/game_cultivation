@@ -1,0 +1,72 @@
+{
+  "Version": 3,
+  "Parameters": [
+    {
+      "Id": "ParamWind",
+      "GroupId": "",
+      "Name": "穿堂风"
+    },
+    {
+      "Id": "ParamRipple",
+      "GroupId": "",
+      "Name": "帘摆波纹"
+    },
+    {
+      "Id": "ParamVeil",
+      "GroupId": "",
+      "Name": "左侧薄纱"
+    },
+    {
+      "Id": "ParamSun",
+      "GroupId": "",
+      "Name": "余晖与蒸汽"
+    },
+    {
+      "Id": "ParamFold",
+      "GroupId": "",
+      "Name": "纱帘回卷"
+    },
+    {
+      "Id": "ParamIvy",
+      "GroupId": "",
+      "Name": "常春藤"
+    },
+    {
+      "Id": "ParamCloud",
+      "GroupId": "",
+      "Name": "云层流动"
+    },
+    {
+      "Id": "ParamLamp",
+      "GroupId": "",
+      "Name": "台灯光晕"
+    },
+    {
+      "Id": "ParamDustX",
+      "GroupId": "",
+      "Name": "浮尘横移"
+    },
+    {
+      "Id": "ParamDustY",
+      "GroupId": "",
+      "Name": "浮尘升降"
+    },
+    {
+      "Id": "ParamGlide",
+      "GroupId": "",
+      "Name": "飞鸟"
+    },
+    {
+      "Id": "ParamWings",
+      "GroupId": "",
+      "Name": "振翅"
+    }
+  ],
+  "ParameterGroups": [],
+  "Parts": [
+    {
+      "Id": "PartRoom",
+      "Name": "黄昏书房"
+    }
+  ]
+}

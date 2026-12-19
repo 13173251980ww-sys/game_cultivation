@@ -1,0 +1,65 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "Pose05.moc3",
+    "Textures": [
+      "Pose05.png"
+    ],
+    "DisplayInfo": "Pose05.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "Smile",
+        "File": "expressions/Smile.exp3.json"
+      },
+      {
+        "Name": "Wink",
+        "File": "expressions/Wink.exp3.json"
+      },
+      {
+        "Name": "Rest",
+        "File": "expressions/Rest.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motions/Idle.motion3.json",
+          "FadeInTime": 0.22,
+          "FadeOutTime": 0.24
+        }
+      ],
+      "Talk": [
+        {
+          "File": "motions/Talk.motion3.json",
+          "FadeInTime": 0.22,
+          "FadeOutTime": 0.24
+        }
+      ],
+      "Listen": [
+        {
+          "File": "motions/Listen.motion3.json",
+          "FadeInTime": 0.22,
+          "FadeOutTime": 0.24
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ],
+  "HitAreas": []
+}

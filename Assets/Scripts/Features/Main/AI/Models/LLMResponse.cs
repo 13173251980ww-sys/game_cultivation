@@ -1,7 +1,13 @@
-﻿namespace Features.Main.AI.Models
+﻿using System;
+
+[Serializable]
+public class LLMResponse
 {
-    public class LLMResponse
+    public Choice[] choices;
+
+    [Serializable]
+    public class Choice
     {
-        
+        public AIMessage message;
     }
 }

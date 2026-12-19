@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 403ae2dd693bb1d4b924f6b8d206b053, type: 3}
+  m_Name: Pose03.fadeMotionList
+  m_EditorClassIdentifier: 
+  MotionInstanceIds: 84f7ffff30f7ffff7af6ffff
+  CubismFadeMotionObjects:
+  - {fileID: 11400000, guid: f1775b441a543694c8d1a2e51a7e9f4d, type: 2}
+  - {fileID: 11400000, guid: b97cc0806422f8443aec7426a4644465, type: 2}
+  - {fileID: 11400000, guid: 8ef4cb2a21916c84d8df646b53363985, type: 2}

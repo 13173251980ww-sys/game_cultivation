@@ -1,7 +1,20 @@
-﻿namespace Features.Main.AI.Config
+﻿using UnityEngine;
+
+[CreateAssetMenu(
+    fileName = "AIConfig",
+    menuName = "AI/AI Config")]
+public class AIConfig : ScriptableObject
 {
-    public class AIConfig
-    {
-        
-    }
+    [Header("大语言模型配置")]
+    public string llmUrl;
+
+    public string llmModel;
+
+    [Range(0, 2)]
+    public float temperature = 0.8f;
+    
+    [Header("语音模型配置")]
+    public string ttsUrl;
+
+    public string ttsModel = "cosyvoice-v3.5-flash";
 }

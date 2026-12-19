@@ -1,0 +1,21 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "RoomNight.moc3",
+    "Textures": [
+      "RoomNight.png"
+    ],
+    "DisplayInfo": "RoomNight.cdi3.json",
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motions/Idle.motion3.json",
+          "FadeInTime": 0.2,
+          "FadeOutTime": 0.2
+        }
+      ]
+    }
+  },
+  "Groups": [],
+  "HitAreas": []
+}
