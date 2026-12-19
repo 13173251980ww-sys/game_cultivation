@@ -7,14 +7,13 @@ public static class LLMApi
     public static IEnumerator Chat(
         AIConfig config,
         LLMRequest request,
-        Action<string> onSuccess,
-        Action<string> onError)
+        Action<string> onSuccess)
     {
         string apiKey = AIKeyProvider.Read("DEEPSEEK_API_KEY");
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            onError?.Invoke("DeepSeek API Key 未配置");
+            UIError.DeepSeekKeyMissing.Show();
             yield break;
         }
 
@@ -32,9 +31,9 @@ public static class LLMApi
                 {
                     response = JsonUtility.FromJson<LLMResponse>(result);
                 }
-                catch (Exception e)
+                catch (ArgumentException)
                 {
-                    onError?.Invoke("JSON解析失败：" + e.Message);
+                    UIError.ReplyInvalid.Show();
                     return;
                 }
 
@@ -42,15 +41,19 @@ public static class LLMApi
                     response.choices.Length == 0 ||
                     response.choices[0]?.message == null)
                 {
-                    onError?.Invoke("AI返回数据异常");
+                    UIError.ReplyInvalid.Show();
                     return;
                 }
 
-                string reply = response.choices[0].message.content;
-
-                onSuccess?.Invoke(reply);
+                var message = response.choices[0].message;
+                if (string.IsNullOrWhiteSpace(message.content))
+                {
+                    // JsonUtility 可能把 null 元素还原成字段全空的对象。
+                    (string.IsNullOrWhiteSpace(message.role) ? UIError.ReplyInvalid : UIError.ReplyEmpty).Show();
+                    return;
+                }
+                onSuccess?.Invoke(message.content);
             },
-            onError
-        );
+            UIError.ChatFailed);
     }
 }

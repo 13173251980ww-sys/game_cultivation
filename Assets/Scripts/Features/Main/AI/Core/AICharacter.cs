@@ -6,7 +6,7 @@ public class AICharacter
     private readonly Queue<AIMessage> recentMessages = new Queue<AIMessage>();
 
     public AICharacterConfig Config { get; }
-    public MemNetApi Memory { get; }
+    public MemNetApi Memory { get; private set; }
     public AffectionService Affection { get; }
     public DiaryService Diary { get; }
     public bool HasRecentMessages => recentMessages.Count > 0;
@@ -17,8 +17,10 @@ public class AICharacter
         Config = config;
         Affection = AffectionService.Open(config);
         Diary = DiaryService.Open(config);
-        Memory = MemNetApi.Create(config.characterId);
+        ReloadMemory();
     }
+
+    internal void ReloadMemory() => Memory = MemNetApi.Create(Config.characterId);
 
     //用来保留短期记忆
     public void AddTurn(string input, string replyJson)

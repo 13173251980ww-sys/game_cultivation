@@ -8,26 +8,26 @@ public static class TTSApi
         AIConfig config,
         string text,
         string voiceId,
-        Action<string> onSuccess,
-        Action<string> onError)
+        Action<string> onSuccess)
     {
         string apiKey = AIKeyProvider.Read("DASHSCOPE_API_KEY");
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            onError?.Invoke("百炼 API Key 未配置");
+            UIError.DashScopeKeyMissing.Show();
             yield break;
         }
 
         if (string.IsNullOrWhiteSpace(text))
         {
-            onError?.Invoke("语音合成文本为空");
+            UIError.VoiceTextEmpty.Show();
             yield break;
         }
 
+        voiceId = AIKeyProvider.VoiceOr(voiceId);
         if (string.IsNullOrWhiteSpace(voiceId))
         {
-            onError?.Invoke("音色ID为空");
+            UIError.VoiceIdMissing.Show();
             yield break;
         }
 
@@ -53,17 +53,18 @@ public static class TTSApi
                 {
                     response = JsonUtility.FromJson<TTSResponse>(result);
                 }
-                catch (Exception e)
+                catch (ArgumentException)
                 {
-                    onError?.Invoke("语音数据解析失败：" + e.Message);
+                    UIError.VoiceInvalid.Show();
                     return;
                 }
 
                 string url = response?.output?.audio?.url;
 
-                if (string.IsNullOrWhiteSpace(url))
+                if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                    (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
                 {
-                    onError?.Invoke("未获取到音频地址");
+                    UIError.AudioUrlMissing.Show();
                     return;
                 }
 
@@ -75,6 +76,6 @@ public static class TTSApi
 
                 onSuccess?.Invoke(url);
             },
-            onError);
+            UIError.VoiceFailed);
     }
 }

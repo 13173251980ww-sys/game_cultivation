@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
 /// <summary>按落笔顺序翻阅日记。正文超出当前纸面时，按实际排版的完整行续页。</summary>
-public sealed class DiaryPanel : BasePanel
+public sealed class DiaryPanel : TweenPanel
 {
     [SerializeField] private Text timeText;
     [SerializeField] private Text statusText;
@@ -22,6 +23,9 @@ public sealed class DiaryPanel : BasePanel
     private Vector2 paperSize;
     private int current;
     private int latest;
+    private RectTransform paper;
+    private PageFold fold;
+    private Sequence turn;
 
     public override void ShowMe()
     {
@@ -38,17 +42,37 @@ public sealed class DiaryPanel : BasePanel
         manager.CharacterUpdated -= Bind;
         manager.CharacterUpdated += Bind;
         Bind();
-        Play(openSound);
+        paper = (RectTransform)Layout.Find("DiaryPage");
+        OpenBook();
+    }
+
+    private void OpenBook()
+    {
+        var seq = EnterPage("DiaryTitle");
+        seq.InsertCallback(0, () => Audio.PlaySound(openSound, .82f, 1.34f));
+        Motion.Enter(seq, paper, 0, new Vector2(-17, -30), .27f);
+        seq.Insert(0, paper.DOScaleX(1, .27f).From(.94f).SetEase(Ease.OutCubic));
+        Motion.Enter(seq, dateText.transform, .045f, Vector2.down * 10);
+        Motion.Enter(seq, bodyText.transform, .115f, Vector2.down * 17);
+        Motion.Enter(seq, pageText.transform.parent, .15f, Vector2.down * 12);
+        Motion.Enter(seq, statusText.transform, .11f, Vector2.left * 12);
+        Motion.Enter(seq, bookmark.transform, .045f, Vector2.up * 33);
+        Motion.Enter(seq, paper.Find("JournalIcon"), .045f, Vector2.up * 33);
     }
 
     public override void HideMe(UnityAction callback = null)
     {
         Unbind();
-        Play(closeSound);
-        base.HideMe(callback);
+        turn?.Kill();
+        Audio.PlaySound(closeSound, .78f, 1.42f);
+        LeavePage(paper, callback);
     }
 
-    private void OnDestroy() => Unbind();
+    protected override void OnDestroy()
+    {
+        Unbind();
+        base.OnDestroy();
+    }
 
     private void Unbind()
     {
@@ -182,6 +206,7 @@ public sealed class DiaryPanel : BasePanel
 
     protected override void ClickButton(string controlName)
     {
+        if (!PanelGroup.interactable) return;
         switch (controlName)
         {
             case "ExitButton":
@@ -192,6 +217,7 @@ public sealed class DiaryPanel : BasePanel
             case "Bookmark": TurnTo(latest); break;
             case "RetryDiaryButton":
                 if (diary == null || diary.IsWriting) return;
+                Audio.PlaySound("ButtonConfirm", .72f);
                 diary.SaveIfNeeded();
                 if (diary.CanWrite && !diary.HasUnsavedChanges)
                     manager.StartCoroutine(diary.WritePending(manager.Config));
@@ -202,16 +228,41 @@ public sealed class DiaryPanel : BasePanel
 
     private void TurnTo(int page)
     {
-        if (page < 0 || page >= pages.Count || current == page) return;
-        Play(page > current ? nextSound : previousSound);
-        current = page;
-        Render();
-    }
-
-    private static void Play(AudioClip clip)
-    {
-        var camera = Camera.main;
-        if (clip != null && camera != null)
-            AudioSource.PlayClipAtPoint(clip, camera.transform.position, MusicMgr.Instance.SoundValue);
+        if (turn != null || page < 0 || page >= pages.Count || current == page) return;
+        int direction = page > current ? 1 : -1;
+        Audio.PlaySound(direction > 0 ? nextSound : previousSound, .86f, 1.34f);
+        if (fold == null) fold = PageFold.Create(paper);
+        float edge = direction * (paper.rect.width - fold.rectTransform.rect.width - 72) / 2;
+        fold.rectTransform.anchoredPosition = new Vector2(edge, 0);
+        fold.enabled = true;
+        var date = DOTweenMgr.Group(dateText);
+        var body = DOTweenMgr.Group(bodyText);
+        var number = DOTweenMgr.Group(pageText);
+        var textRect = bodyText.rectTransform;
+        Vector2 home = textRect.anchoredPosition;
+        turn = Motion.Timeline(this);
+        turn.Append(body.DOFade(0, .145f)).Join(date.DOFade(0, .145f))
+            .Join(number.DOFade(0, .145f))
+            .Join(textRect.DOAnchorPosX(home.x - 47 * direction, .145f).SetEase(Ease.InQuad))
+            .AppendCallback(() =>
+            {
+                // 翻页期间可能发生重新排版或收到新日记。
+                current = Mathf.Clamp(page, 0, Mathf.Max(0, pages.Count - 1));
+                Render();
+                textRect.anchoredPosition = home + Vector2.right * (35 * direction);
+            })
+            .Append(body.DOFade(1, .18f)).Join(date.DOFade(1, .18f)).Join(number.DOFade(1, .18f))
+            .Join(textRect.DOAnchorPos(home, .18f).SetEase(Ease.OutCubic));
+        turn.Insert(0, fold.rectTransform.DOAnchorPosX(-edge, .33f).SetEase(Ease.InOutSine));
+        turn.Insert(0, fold.DOFade(1, .14f).From(0));
+        turn.Insert(.16f, fold.DOFade(0, .17f));
+        turn.OnKill(() =>
+        {
+            turn = null;
+            if (fold == null || body == null) return;
+            fold.enabled = false;
+            textRect.anchoredPosition = home;
+            body.alpha = date.alpha = number.alpha = 1;
+        });
     }
 }

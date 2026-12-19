@@ -22,11 +22,10 @@ public static class DiaryChecks
         var requests = new List<LLMRequest>();
         string reply = "{\"body\":\"我今天看见了一株风信子。\"}";
         var start = new DateTime(2026, 12, 19, 23, 53, 0);
-        IEnumerator Write(AIConfig _, LLMRequest request, Action<string> success, Action<string> error)
+        IEnumerator Write(AIConfig _, LLMRequest request, Action<string> success)
         {
             requests.Add(request);
-            if (reply == null) error("模拟离线");
-            else success(reply);
+            if (reply != null) success(reply);
             yield break;
         }
         DiaryService Open() => new DiaryService(character, new DiaryStore(directory, "test", warnings.Add), Write);

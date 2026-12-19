@@ -9,6 +9,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 /// </summary>
 public class ABMgr : BaseMgr<ABMgr>
 {
+    [UnityEngine.Scripting.Preserve]
     private ABMgr() {}
     
     /// <summary>
@@ -37,16 +38,7 @@ public class ABMgr : BaseMgr<ABMgr>
     /// <summary>
     /// 释放由 Addressables 创建的实例。
     /// </summary>
-    public void RealeaseInstanceAsync(GameObject obj)
-    {
-        MonoMgr.Instance.StartCoroutine(ReallyReleaseInstanceAsync(obj));
-    }
-
-    IEnumerator ReallyReleaseInstanceAsync(GameObject obj)
-    {
-        var handle=Addressables.ReleaseInstance(obj);
-        yield return handle;
-    }
+    public void ReleaseInstance(GameObject obj) => Addressables.ReleaseInstance(obj);
     
     /// <summary>
     /// 异步加载指定地址的资源。

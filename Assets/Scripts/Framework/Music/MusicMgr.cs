@@ -1,191 +1,197 @@
-﻿﻿using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
-/// <summary>
-/// 音频管理器。
-/// 负责背景音乐和音效的播放、音量管理，以及音频资源的释放。
-/// 音效播放对象通过对象池复用。
-/// </summary>
+
+/// <summary>两条循环音轨与对象池短音效。保留各自的相对音量，切换面板时不重启乐曲。</summary>
 public class MusicMgr : BaseMgr<MusicMgr>
 {
+    private sealed class Loop
+    {
+        public string address;
+        public AudioSource source;
+        public float gain;
+        public Tween fade;
+
+        public void Stop()
+        {
+            address = null;
+            fade?.Kill();
+            if (source == null) return;
+            source.Stop();
+            var clip = source.clip;
+            source.clip = null;
+            if (clip != null) ABMgr.Instance.Release(clip);
+        }
+    }
+
+    private readonly Loop music = new Loop();
+    private readonly Loop ambience = new Loop();
+    private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+    private readonly Dictionary<AudioSource, float> playing = new Dictionary<AudioSource, float>();
+    private readonly List<AudioSource> finished = new List<AudioSource>();
+    private bool paused;
+    private int generation;
+    public float BKMusicValue { get; private set; }
+    public float SoundValue { get; private set; }
+
+    [UnityEngine.Scripting.Preserve]
     private MusicMgr()
     {
-        // 读取保存的音量设置，并将数值限制在 0～1
-        _bkMusicValue = Mathf.Clamp01(
-            PlayerPrefs.GetFloat("MusicVolume", 0.1f));
-
-        _soundValue = Mathf.Clamp01(
-            PlayerPrefs.GetFloat("SoundVolume", 0.1f));
-
-        // 在固定更新阶段检查并回收播放结束的音效
-        MonoMgr.Instance.AddFixedUpdateEvent(RecycleFinishedSounds);
+        BKMusicValue = Mathf.Clamp01(PlayerPrefs.GetFloat("MusicVolume", .65f));
+        SoundValue = Mathf.Clamp01(PlayerPrefs.GetFloat("SoundVolume", .8f));
+        MonoMgr.Instance.AddUpdateEvent(RecycleFinishedSounds);
     }
-    
-    // 背景音乐播放器、音量和当前加载的音频资源
-    private AudioSource _bkMusic;
-    private float _bkMusicValue = 0.1f;
-    private AudioClip _loadedClip;
-    
-    // 音效音量
-    private float _soundValue = 0.1f;
-    
-    // 记录正在播放的 AudioSource 及其加载的 AudioClip
-    private readonly Dictionary<AudioSource,AudioClip> _playingSounds = new Dictionary<AudioSource,AudioClip>();
-    // 暂存播放结束的 AudioSource，避免遍历字典时直接修改字典
-    private readonly List<AudioSource> _finishedSounds = new List<AudioSource>();
-    
-    public float BKMusicValue => _bkMusicValue;
-    public float SoundValue => _soundValue;
-    
-    /// <summary>
-    /// 异步加载并播放指定背景音乐。
-    /// </summary>
-    public void PlayBKMusic(string name)
+
+    public void PlayBKMusic(string name) => PlayLoop(music, name, 1f);
+    public void PlayAmbience(string name) => PlayLoop(ambience, name, .375f);
+
+    private void PlayLoop(Loop loop, string name, float gain)
     {
-        ABMgr.Instance.LoadAsync<AudioClip>("Music/" + name, (clip) =>
+        string address = "Music/" + name;
+        if (loop.address == address) return;
+        loop.Stop();
+        loop.address = address;
+        loop.gain = gain;
+        ABMgr.Instance.LoadAsync<AudioClip>(address, clip =>
         {
-            // 新资源加载完成后，停止旧音乐并释放旧资源
-            StopBKMusic();
-            _loadedClip = clip;
-            
-            // 首次播放时创建跨场景保留的背景音乐播放器
-            if (_bkMusic == null)
+            if (loop.address != address || (loop.source != null && loop.source.clip != null))
             {
-                var obj = new GameObject("BKMusic");
-                Object.DontDestroyOnLoad(obj);
-                _bkMusic = obj.AddComponent<AudioSource>();
+                if (clip != null) ABMgr.Instance.Release(clip);
+                return;
             }
-            _bkMusic.clip = clip;
-            _bkMusic.loop = true;
-            _bkMusic.volume = _bkMusicValue;
-            _bkMusic.Play();
+            if (clip == null)
+            {
+                loop.address = null;
+                return;
+            }
+            if (loop.source == null)
+            {
+                var go = new GameObject(loop == music ? "BKMusic" : "Ambience");
+                Object.DontDestroyOnLoad(go);
+                loop.source = go.AddComponent<AudioSource>();
+                loop.source.playOnAwake = false;
+                loop.source.loop = true;
+            }
+            loop.source.clip = clip;
+            loop.source.volume = 0;
+            loop.source.Play();
+            if (paused) loop.source.Pause();
+            loop.fade = loop.source.DOFade(BKMusicValue * gain, .28f).SetUpdate(true)
+                .SetLink(loop.source.gameObject).OnKill(() => loop.fade = null);
         });
     }
-    
-    /// <summary>
-    /// 停止背景音乐，并释放当前加载的 AudioClip。
-    /// </summary>
+
     public void StopBKMusic()
     {
-        if (_bkMusic != null)
-        {
-            _bkMusic.Stop();
-            _bkMusic.clip = null;
-        }
-        
-        if (_loadedClip != null)
-        {
-            AudioClip oldClip = _loadedClip;
-            _loadedClip = null;
-            ABMgr.Instance.Release(oldClip);
-        }
+        music.Stop();
+        ambience.Stop();
+        paused = false;
     }
-    
-    /// <summary>
-    /// 暂停背景音乐。
-    /// </summary>
+
     public void PauseBKMusic()
     {
-        if (_bkMusic != null)
-            _bkMusic.Pause();
+        paused = true;
+        if (music.source != null) music.source.Pause();
+        if (ambience.source != null) ambience.source.Pause();
     }
-    
-    /// <summary>
-    /// 恢复暂停的背景音乐。
-    /// </summary>
+
     public void ResumeBKMusic()
     {
-        if (_bkMusic != null)
-            _bkMusic.UnPause();
+        if (!paused) return;
+        paused = false;
+        if (music.source != null) music.source.UnPause();
+        if (ambience.source != null) ambience.source.UnPause();
     }
-    
-    /// <summary>
-    /// 修改并保存背景音乐音量。
-    /// </summary>
+
     public void ChangeBKMusicValue(float value)
     {
-        _bkMusicValue = Mathf.Clamp01(value);
-        PlayerPrefs.SetFloat("MusicVolume", _bkMusicValue);
-        
-        // 播放器已创建时，同步更新当前音量
-        if (_bkMusic != null)
-            _bkMusic.volume = _bkMusicValue;
+        BKMusicValue = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat("MusicVolume", BKMusicValue);
+        foreach (var loop in new[] { music, ambience })
+        {
+            loop.fade?.Kill();
+            if (loop.source != null) loop.source.volume = BKMusicValue * loop.gain;
+        }
     }
-    
-    /// <summary>
-    /// 异步加载并播放一次指定音效。
-    /// </summary>
-    public void PlaySound(string name)
+
+    public void PreloadSounds(params string[] names)
     {
+        foreach (string name in names) LoadSound(name, null);
+    }
+
+    public void PlaySound(string name, float gain = 1f, float pitch = 1f)
+    {
+        if (clips.TryGetValue(name, out var loaded)) PlaySound(loaded, gain, pitch);
+        else LoadSound(name, clip => PlaySound(clip, gain, pitch));
+    }
+
+    // 预热常用音效，避免时钟和加载仪表的每次敲击都异步等待。
+    private void LoadSound(string name, System.Action<AudioClip> ready)
+    {
+        if (clips.ContainsKey(name)) return;
+        int request = generation;
         ABMgr.Instance.LoadAsync<AudioClip>("Sound/" + name, clip =>
         {
-            // 从对象池获取音效播放对象
-            GameObject obj = PoolMgr.Instance.GetObj("Sound/soundObj");
-            AudioSource source = obj.GetComponent<AudioSource>();
-            
-            // 清理播放器可能保留的上一次播放状态
-            source.Stop();
-            source.clip = null;
-            
-            // 如果该播放器仍关联旧资源，先释放旧资源
-            if (_playingSounds.TryGetValue(source, out AudioClip oldClip))
-                ABMgr.Instance.Release(oldClip);
-            
-            // 保存播放器与本次加载资源的对应关系，供结束后释放
-            _playingSounds[source] = clip;
-            
-            source.clip = clip;
-            source.loop = false;
-            source.volume = _soundValue;
-            source.Play();
+            if (clip == null) return;
+            if (request != generation)
+            {
+                ABMgr.Instance.Release(clip);
+                return;
+            }
+            if (clips.TryGetValue(name, out var cached))
+            {
+                ABMgr.Instance.Release(clip);
+                clip = cached;
+            }
+            else clips.Add(name, clip);
+            ready?.Invoke(clip);
         });
     }
-    
-    /// <summary>
-    /// 检查已结束的音效，释放音频资源并回收播放对象。
-    /// </summary>
+
+    // 也接受来自面板的直接引用，此时资源生命周期归该面板。
+    public void PlaySound(AudioClip clip, float gain = 1f, float pitch = 1f)
+    {
+        if (clip == null || SoundValue <= 0) return;
+        var obj = PoolMgr.Instance.GetObj("Sound/soundObj");
+        var source = obj.GetComponent<AudioSource>();
+        source.clip = clip;
+        source.pitch = pitch;
+        source.volume = SoundValue * gain;
+        playing.Add(source, gain);
+        source.Play();
+    }
+
     private void RecycleFinishedSounds()
     {
-        _finishedSounds.Clear();
-        
-        // 第一轮先记录已结束的音效
-        foreach (var sound in _playingSounds)
+        if (playing.Count == 0 || AudioListener.pause) return;
+        finished.Clear();
+        foreach (var item in playing)
+            if (item.Key == null || !item.Key.isPlaying) finished.Add(item.Key);
+
+        foreach (var source in finished)
         {
-            AudioSource source = sound.Key;
-            if (source == null || !source.isPlaying)
-                _finishedSounds.Add(source);
-        }
-        
-        // 第二轮再移除记录，避免遍历字典时修改字典
-        foreach (AudioSource source in _finishedSounds)
-        {
-            AudioClip clip = _playingSounds[source];
-            _playingSounds.Remove(source);
-            
-            if (source != null)
-                source.clip = null;
-            
-            // 释放音效资源，并将播放对象放回对象池
-            ABMgr.Instance.Release(clip);
-            
-            if (source != null)
-                PoolMgr.Instance.PushObj(source.gameObject);
+            playing.Remove(source);
+            if (source == null) continue;
+            source.clip = null;
+            PoolMgr.Instance.PushObj(source.gameObject);
         }
     }
-    
-    /// <summary>
-    /// 修改并保存音效音量，同时更新正在播放的音效。
-    /// </summary>
+
     public void ChangeSoundValue(float value)
     {
-        _soundValue = Mathf.Clamp01(value);
-        PlayerPrefs.SetFloat("SoundVolume", _soundValue);
+        SoundValue = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat("SoundVolume", SoundValue);
+        foreach (var item in playing)
+            if (item.Key != null) item.Key.volume = SoundValue * item.Value;
+    }
 
-        foreach (var sound in _playingSounds)
-        {
-            AudioSource source = sound.Key;
-
-            if (source != null)
-                source.volume = _soundValue;
-        }
+    public void ReleaseSounds()
+    {
+        generation++;
+        foreach (var item in playing)
+            if (item.Key != null) item.Key.Stop();
+        RecycleFinishedSounds();
+        foreach (var clip in clips.Values) ABMgr.Instance.Release(clip);
+        clips.Clear();
     }
 }

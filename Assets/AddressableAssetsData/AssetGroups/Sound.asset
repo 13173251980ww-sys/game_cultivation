@@ -16,7 +16,47 @@ MonoBehaviour:
   m_Data:
     m_SerializedData: []
   m_GUID: 49152c1d7cbdbc24b8da2458fcea1b3c
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: bbd8c9b2b6695846ad4d3841df116386
+    m_Address: Sound/ButtonBack
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: af1c030c57f15a00bdade7d4f0977da2
+    m_Address: Sound/ButtonConfirm
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e925119b7fa657eeacc3614d75f3f484
+    m_Address: Sound/ButtonDenied
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cdd4943ba9015bf6a8384a9c4bc447d2
+    m_Address: Sound/ChatSend
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 431f4e0bbd9d545abf0908c2edaff0ae
+    m_Address: Sound/ChatReceive
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec969151f68652ff831a82fc4dac0e6a
+    m_Address: Sound/AffinityUp
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3cf5da8f891f55d1b6df8b7976a69479
+    m_Address: Sound/WardrobeChange
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dd19eaceba895076961108ecd324906f
+    m_Address: Sound/Unlock
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 04279d0f1f883454ca1d2fa2874faf0d, type: 2}
   m_SchemaSet:

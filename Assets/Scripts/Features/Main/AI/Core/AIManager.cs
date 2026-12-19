@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class AIMgr: SingletonMono<AIMgr>
@@ -9,12 +10,13 @@ public class AIMgr: SingletonMono<AIMgr>
     public AICharacter Character { get; private set; }
     public bool IsWaitingForReply { get; private set; }
     public event Action CharacterUpdated;
+    public event Action<bool> WaitingChanged;
 
     public void Init(AIConfig config, AICharacterConfig characterConfig)
     {
         if (config == null || characterConfig == null)
         {
-            Debug.LogError("AI配置为空");
+            UIError.AINotReady.Show();
             return;
         }
 
@@ -30,38 +32,44 @@ public class AIMgr: SingletonMono<AIMgr>
         CharacterUpdated?.Invoke();
     }
     
-    public void Chat(
-        string input,
-        Action<string> onSuccess,
-        Action<string> onError = null)
+    public void Chat(string input, Action<string> onSuccess = null)
     {
-        onError ??= error => Debug.LogError(error);
-
         if (Config == null || Character == null)
         {
-            onError("AI尚未初始化");
+            UIError.AINotReady.Show();
             return;
         }
-        
         if (IsWaitingForReply)
         {
-            onError("请等上一条消息回复后再发送");
+            UIError.ReplyPending.Show();
             return;
         }
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            UIError.EmptyMessage.Show();
+            return;
+        }
+        StartCoroutine(Request(input, onSuccess));
+    }
 
+    private IEnumerator Request(string input, Action<string> onSuccess)
+    {
+        string reply = null;
         IsWaitingForReply = true;
-        StartCoroutine(AIChatService.Chat(Config, Character, input,
-            reply =>
-            {
-                IsWaitingForReply = false;
-                CharacterUpdated?.Invoke();
-                onSuccess?.Invoke(reply);
-            },
-            error =>
-            {
-                IsWaitingForReply = false;
-                onError(error);
-            }));
+        try
+        {
+            WaitingChanged?.Invoke(true);
+            yield return AIChatService.Chat(Config, Character, input, text => reply = text);
+        }
+        finally
+        {
+            IsWaitingForReply = false;
+            WaitingChanged?.Invoke(false);
+        }
+
+        if (reply == null) yield break;
+        CharacterUpdated?.Invoke();
+        onSuccess?.Invoke(reply);
     }
 
     private void SaveCharacter()

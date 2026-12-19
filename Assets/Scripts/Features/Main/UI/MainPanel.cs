@@ -8,15 +8,28 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.Events;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
-public sealed class MainPanel : BasePanel
+public sealed class MainPanel : TweenPanel
 {
     [SerializeField] private Live2DGraphic duskBackground;
     [SerializeField] private Live2DGraphic nightBackground;
     [SerializeField] private Live2DGraphic character;
     private Tween roomFade;
+    private bool? night;
     private AsyncOperationHandle<IList<Object>> outfitAssets;
-    internal string CurrentOutfit { get; private set; } = "Outfit08_LabCoat";
+    private TimeWeatherDisplay timeWeather;
+    private Transform gear;
+    private MainChatBar chat;
+    private UIErrorTip errorTip;
+    private Vector2 belowClock;
+    private UINotice notice, upperNotice;
+    internal Vector2 ErrorPosition => belowClock + Vector2.down * (upperNotice.IsVisible ? 122 : 0);
+    private string changedOutfit;
+    private int outfitRequest;
+    private bool quitting;
+    private static string OutfitPreference => "CurrentOutfit." + AIMgr.Instance.Character?.Config.characterId;
+    internal string CurrentOutfit { get; private set; } = OutfitRules.Default;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void OpenOnStartup()
@@ -27,12 +40,83 @@ public sealed class MainPanel : BasePanel
 
     public override void ShowMe()
     {
+        bool first = Layout == null;
+        if (!first && gameObject.activeSelf && PanelGroup.interactable) return;
         gameObject.SetActive(true);
         base.ShowMe();
+        if (first)
+        {
+            timeWeather = Layout.Find("TimeWeather").gameObject.AddComponent<TimeWeatherDisplay>();
+            gear = Layout.Find("SettingsButton/Icon");
+            chat = Layout.Find("ChatBar").GetComponent<MainChatBar>();
+            notice = CreateNotice(Layout, new Vector2(.5f, 0),
+                new Vector2(0, ((RectTransform)chat.transform).anchoredPosition.y + 187));
+            var clock = (RectTransform)timeWeather.transform;
+            belowClock = new Vector2(-42, clock.anchoredPosition.y - clock.rect.height - 16);
+            upperNotice = CreateNotice(Layout, new Vector2(.5f, 1), belowClock);
+            errorTip = UIErrorTip.Install(this);
+            Audio.PlayBKMusic("MainDusk");
+            Audio.PlayAmbience("MainRoom");
+            Audio.PreloadSounds("ButtonConfirm", "ButtonBack", "ButtonDenied", "ChatSend",
+                "ChatReceive", "WardrobeChange", "AffinityUp", "Unlock");
+            string saved = PlayerPrefs.GetString(OutfitPreference, OutfitRules.Default);
+            if (saved != CurrentOutfit && OutfitRules.CanWear(saved, AIMgr.Instance.Character?.Affection))
+                ChangeOutfit(saved, null);
+        }
+        Audio.ResumeBKMusic();
+        var seq = BeginTransition();
+        float delay = first ? .04f : .015f;
+        Motion.Enter(seq, timeWeather.transform, 0, Vector2.up * 34);
+        Motion.Enter(seq, Layout.Find("AffinityMeter"), delay, Vector2.up * 32);
+        Motion.Enter(seq, gear.parent, delay * 1.7f, Vector2.up * 30);
+        Motion.Enter(seq, Layout.Find("BattleButton"), delay * 2, Vector2.right * 48);
+        Motion.Enter(seq, Layout.Find("DiaryButton"), delay * 3, Vector2.right * 48);
+        Motion.Enter(seq, Layout.Find("WardrobeButton"), delay * 4, Vector2.right * 48);
+        Motion.Enter(seq, Layout.Find("ChatBar"), delay * 4.5f, Vector2.down * 44);
+        if (first)
+        {
+            timeWeather.RollDigits();
+            Motion.Dial(seq, .04f);
+            seq.InsertCallback(.36f, () => Audio.PlaySound("ButtonBack", .5f, 1.7f));
+        }
+        if (!string.IsNullOrEmpty(changedOutfit))
+        {
+            string outfit = changedOutfit;
+            changedOutfit = null;
+            seq.InsertCallback(.21f, () => ShowNotice("已换上" + outfit, "WardrobeButton"));
+        }
+    }
+
+    internal UINotice CreateNotice(Transform parent, Vector2 anchor, Vector2 pos) =>
+        new UINotice(parent, Layout.Find("ChatBar").GetComponent<Image>(),
+            GetControl<Text>("AffinityLabel").font, anchor, pos);
+
+    internal void ShowNotice(string message, string button)
+    {
+        // 发送中或已有回复时，把提示放在时钟下方，留出完整的对话区。
+        var destination = chat.HasReply ? upperNotice : notice;
+        destination.Show(message, Layout.Find(button + "/Icon").GetComponent<Image>().sprite);
+    }
+
+    internal void ShowUnlock(AffectionLevel level)
+    {
+        if (!isActiveAndEnabled) return;
+        upperNotice.Show("达到「" + AffectionService.NameOf(level) + "」，已解锁新服装",
+            Layout.Find("WardrobeButton/Icon").GetComponent<Image>().sprite, 2.4f);
+    }
+
+    internal void OnReply(int length, int delta) => character.React(length, delta);
+
+    internal void OutfitSelected(string label)
+    {
+        changedOutfit = label;
+        PlayerPrefs.SetString(OutfitPreference, CurrentOutfit);
+        PlayerPrefs.Save();
     }
 
     public override void HideMe(UnityAction callback = null)
     {
+        FinishEntrance();
         // 返回时复用主界面，隐藏期间暂停角色和房间的模型更新。
         gameObject.SetActive(false);
         base.HideMe(callback);
@@ -40,13 +124,16 @@ public sealed class MainPanel : BasePanel
 
     protected override void ClickButton(string controlName)
     {
+        if (!PanelGroup.interactable) return;
         switch (controlName)
         {
             case "SettingsButton":
-                UIMgr.Instance.ShowPanel<SettingsPanel>(E_UILayer.Top);
-                break;
-            case "TimeWeather":
-                ToggleRoom();
+                PanelGroup.interactable = false;
+                Audio.PlaySound("ButtonConfirm", .73f);
+                gear.DOKill();
+                gear.DOLocalRotate(Vector3.back * 45, .245f).SetUpdate(true).SetLink(gameObject);
+                UIMgr.Instance.ShowPanel<SettingsPanel>(E_UILayer.Top,
+                    panel => panel.Closed = SettingsClosed, () => SettingsClosed(false));
                 break;
             case "BattleButton":
                 Open<BattlePanel>();
@@ -60,13 +147,28 @@ public sealed class MainPanel : BasePanel
         }
     }
 
+    private void SettingsClosed(bool saved)
+    {
+        if (this == null) return;
+        PanelGroup.interactable = true;
+        gear.DOKill();
+        gear.DOLocalRotate(Vector3.zero, .215f).SetUpdate(true).SetLink(gameObject);
+        if (saved) ShowNotice("设置已保存", "SettingsButton");
+    }
+
     internal void ChangeOutfit(string outfit, UnityAction<bool> completed)
     {
+        if (!OutfitRules.CanWear(outfit, AIMgr.Instance.Character?.Affection))
+        {
+            completed?.Invoke(false);
+            return;
+        }
+        int request = ++outfitRequest;
         // 每张卡片的名称对应一个 Addressables 标签。资源由主界面持有，关闭衣柜不影响角色。
         Addressables.LoadAssetsAsync<Object>(outfit, null, false).Completed += handle =>
         {
             var assets = handle.Result;
-            bool changed = this != null && handle.Status == AsyncOperationStatus.Succeeded &&
+            bool changed = this != null && request == outfitRequest && handle.Status == AsyncOperationStatus.Succeeded &&
                 character.TrySetModel(assets.OfType<CubismMoc>().FirstOrDefault(),
                     assets.OfType<Texture2D>().FirstOrDefault(),
                     assets.OfType<CubismFadeMotionData>().FirstOrDefault());
@@ -79,10 +181,10 @@ public sealed class MainPanel : BasePanel
             else
             {
                 Addressables.Release(handle);
-                if (this != null)
+                if (this != null && request == outfitRequest)
                     Debug.LogError($"换装失败，请检查 {outfit} 的模型、贴图和待机动作。");
             }
-            completed(changed);
+            completed?.Invoke(changed);
         };
     }
 
@@ -92,46 +194,62 @@ public sealed class MainPanel : BasePanel
             Addressables.Release(outfitAssets);
     }
 
-    private void OnDestroy() => ReleaseOutfit();
+    private void OnApplicationQuit() => quitting = true;
 
-    private void ToggleRoom()
+    protected override void OnDestroy()
     {
-        if (roomFade != null)
-            return;
-
-        // 夜景叠在夕照上方，只淡入淡出上层，避免切换时露出画布底色。
-        bool toNight = !nightBackground.gameObject.activeSelf;
-        if (toNight)
-            nightBackground.color = new Color(1f, 1f, 1f, 0f);
-
-        var incoming = toNight ? nightBackground : duskBackground;
-        var outgoing = toNight ? duskBackground : nightBackground;
-        incoming.gameObject.SetActive(true);
-        roomFade = nightBackground.DOFade(toNight ? 1f : 0f, 0.55f)
-            .SetEase(Ease.InOutSine).SetUpdate(true)
-            .OnComplete(() =>
-            {
-                outgoing.gameObject.SetActive(false);
-                roomFade = null;
-            });
+        base.OnDestroy();
+        if (quitting) return;
+        if (errorTip != null) Destroy(errorTip.gameObject);
+        ReleaseOutfit();
+        Audio.StopBKMusic();
+        Audio.ReleaseSounds();
     }
 
-    private void OnDisable() => roomFade?.Complete();
+    internal void SyncRoom(int hour, bool immediate)
+    {
+        bool toNight = hour < 7 || hour >= 19;
+        if (night == toNight && (!immediate || roomFade == null)) return;
+        roomFade?.Kill();
+        night = toNight;
+        float alpha = toNight ? 1 : 0;
+        if (immediate)
+        {
+            // 启动和从其他面板返回时，第一帧就使用当前时段，避免先闪出另一套房间。
+            nightBackground.color = new Color(1, 1, 1, alpha);
+            duskBackground.gameObject.SetActive(!toNight);
+            nightBackground.gameObject.SetActive(toNight);
+            return;
+        }
+
+        // 只有过渡期间两套房间同时更新。淡出夜景时，底下的夕照始终不透明。
+        duskBackground.gameObject.SetActive(true);
+        nightBackground.gameObject.SetActive(true);
+        roomFade = nightBackground.DOFade(alpha, .55f)
+            .SetEase(Ease.InOutSine).SetUpdate(true).SetLink(gameObject)
+            .OnComplete(() => (toNight ? duskBackground : nightBackground).gameObject.SetActive(false))
+            .OnKill(() => roomFade = null);
+    }
+
+    protected override void OnDisable()
+    {
+        roomFade?.Complete();
+        notice?.Hide();
+        upperNotice?.Hide();
+        base.OnDisable();
+    }
 
     private void Open<T>() where T : BasePanel
     {
-        var group = GetComponent<CanvasGroup>();
-        if (!group.interactable)
-            return;
-
-        group.interactable = false;
+        PanelGroup.interactable = false;
+        Audio.PlaySound("ButtonConfirm", .76f);
         var ui = UIMgr.Instance;
         ui.ShowPanel<LoadingPanel>(E_UILayer.System,
             loading => loading.OpenFromMain<T>(this),
             () =>
             {
                 // 加载页资源不可用时仍允许原来的跳转。
-                group.interactable = true;
+                PanelGroup.interactable = true;
                 ui.Navigate<MainPanel, T>(this, E_UILayer.Middle, keepCurrent: true);
             });
     }

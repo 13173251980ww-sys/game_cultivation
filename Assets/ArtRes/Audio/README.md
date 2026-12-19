@@ -2,9 +2,9 @@
 
 [打开本地试听台](Preview~/index.html) · 3 首配乐、6 条环境音、15 个单次音效。浏览器打开 Preview~/index.html 即可离线试听。保留三个音频目录与试听页的相对位置。
 
-主界面先试 MainDay 搭配 MainRoom，黄昏可换成 MainDusk 搭配 NightCrickets，日记用 DiaryPiano。MainRoom 已混入蝉鸣、街道和风扇，使用分轨时请关掉这条混音。翻页、换装等有专用音效的按钮可以省略通用确认声。
+当前主界面通过 MusicMgr 循环播放 MainDusk 和 MainRoom。设置、日记和衣柜沿用同一段配乐。MainRoom 已混入蝉鸣、街道和风扇，使用分轨时请关掉这条混音。
 
-所有文件均为 44.1 kHz、16 位 PCM WAV。Music 和 Ambience 在 Unity 中按 Vorbis 流式加载，可用独立的循环 AudioSource 播放。Sound 按 PCM 预加载，供单次触发。这里仅提供素材和导入设置，未注册 Addressables 或绑定面板。表中的路径是相对文件路径。
+所有文件均为 44.1 kHz、16 位 PCM WAV。Music 和 Ambience 在 Unity 中按 Vorbis 流式加载。表中的路径是相对文件路径，MainRoom 在 Addressables 中的地址为 `Music/MainRoom`。按钮、聊天、好感度、解锁和换装音效使用 `Sound/文件名` 地址。日记的打开、关闭及前后翻页音效由 DiaryPanel 预制体直接引用。
 
 ## 背景音乐 · Music/
 

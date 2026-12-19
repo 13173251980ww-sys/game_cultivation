@@ -20,8 +20,17 @@ public sealed class Live2DGraphic : MaskableGraphic
     private CubismDynamicDrawableData[] drawables;
     private float elapsed;
     private float canvasAspect, units;
+    private CubismParameter mouthOpen, mouthForm;
+    private float responseStart, responseDuration, expression;
 
     public override Texture mainTexture => atlas != null ? atlas : Texture2D.whiteTexture;
+
+    internal void React(int length, int delta)
+    {
+        responseStart = Time.unscaledTime;
+        responseDuration = Mathf.Clamp(length * .11f, .72f, 2.35f);
+        expression = delta < 0 ? -.4f : delta > 0 ? .85f : .36f;
+    }
 
     internal bool TrySetModel(CubismMoc nextMoc, Texture2D nextAtlas, CubismFadeMotionData nextIdle)
     {
@@ -40,6 +49,8 @@ public sealed class Live2DGraphic : MaskableGraphic
         }
         ReleaseMesh();
         targets = null;
+        mouthOpen = mouthForm = null;
+        responseDuration = 0;
         moc = nextMoc;
         atlas = nextAtlas;
         idle = nextIdle;
@@ -75,6 +86,8 @@ public sealed class Live2DGraphic : MaskableGraphic
                 {
                     string id = idle.ParameterIds[i];
                     targets[i] = Array.Find(parameters, p => p.Id == id);
+                    if (id == "ParamMouthOpenY") mouthOpen = targets[i];
+                    if (id == "ParamMouthForm") mouthForm = targets[i];
                 }
             }
         }
@@ -102,6 +115,19 @@ public sealed class Live2DGraphic : MaskableGraphic
             if (targets[i] != null)
                 targets[i].Value = idle.ParameterCurves[i].Evaluate(elapsed);
         }
+
+        // 保留待机和眨眼，只叠加说话口型。语音抵达后由实际音量控制开口。
+        if (mouthOpen == null || mouthForm == null) return;
+        float t = Time.unscaledTime - responseStart;
+        float weight = Mathf.Clamp01(Mathf.Min(t / .14f, (responseDuration - t) / .24f));
+        float opening = .18f + .14f * Mathf.Sin(t * 22) + .065f * Mathf.Sin(t * 37);
+        if (AIAudioPlayer.Speaking)
+        {
+            opening = AIAudioPlayer.MouthOpen;
+            weight = 1;
+        }
+        mouthOpen.Value = Mathf.Lerp(mouthOpen.Value, Mathf.Max(0, opening), weight);
+        mouthForm.Value = Mathf.Lerp(mouthForm.Value, expression, weight);
     }
 
     private void OnModelUpdated(CubismModel sender, CubismDynamicDrawableData[] data)

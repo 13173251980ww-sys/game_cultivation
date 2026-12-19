@@ -14,6 +14,7 @@ public class BasePanel: MonoBehaviour
 {
     // 控制整个面板的透明度、交互和射线响应
     private CanvasGroup _canvasGroup;
+    protected CanvasGroup PanelGroup => _canvasGroup;
     
     // 以控件所在 GameObject 的名称为键，缓存已查找到的控件
     private Dictionary<string,UIBehaviour> _controlDic = new Dictionary<string, UIBehaviour>();

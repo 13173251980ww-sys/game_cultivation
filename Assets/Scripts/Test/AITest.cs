@@ -5,13 +5,15 @@ public class AITest : MonoBehaviour
     [SerializeField] private AIConfig config;
     [SerializeField] private AICharacterConfig characterConfig;
 
-    [TextArea]
-    [SerializeField] private string input;
-
-    private void Start()
+    // 主场景的配置入口。首次显示 UI 前就绪，确保能按角色恢复已穿服装。
+    private void Awake()
     {
         AIMgr.Instance.Init(config, characterConfig);
     }
+
+#if UNITY_EDITOR
+    [TextArea]
+    [SerializeField] private string input;
 
     [ContextMenu("发送消息")]
     public void TestChat()
@@ -77,17 +79,7 @@ public class AITest : MonoBehaviour
             config,
             text,
             characterConfig.voiceId,
-            url =>
-            {
-                Debug.Log("语音合成成功，已获取音频地址");
-
-                AIAudioPlayer.Instance.Play(url);
-            },
-            error =>
-            {
-                Debug.LogError("语音合成失败：" + error);
-            }
-        ));
+            url => AIAudioPlayer.Instance.Play(url)));
     }
     
     [ContextMenu("停止语音")]
@@ -95,4 +87,5 @@ public class AITest : MonoBehaviour
     {
         AIAudioPlayer.Instance.Stop();
     }
+#endif
 }

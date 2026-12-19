@@ -6,6 +6,30 @@ public class AIAudioPlayer : SingletonMono<AIAudioPlayer>
 {
     private AudioSource audioSource;
     private Coroutine playCoroutine;
+    private readonly float[] samples = new float[256];
+    internal static bool Speaking { get; private set; }
+    internal static float MouthOpen { get; private set; }
+
+    private void Update()
+    {
+        Speaking = audioSource.isPlaying;
+        if (!Speaking)
+        {
+            MouthOpen = 0;
+            return;
+        }
+        audioSource.GetOutputData(samples, 0);
+        float sum = 0;
+        foreach (float sample in samples) sum += sample * sample;
+        float amount = Mathf.Min(.78f, 4 * Mathf.Sqrt(sum / samples.Length));
+        MouthOpen = Mathf.Lerp(MouthOpen, amount, 1 - Mathf.Exp(-25 * Time.unscaledDeltaTime));
+    }
+
+    private void OnDisable()
+    {
+        Speaking = false;
+        MouthOpen = 0;
+    }
 
     private void Awake()
     {
@@ -36,7 +60,7 @@ public class AIAudioPlayer : SingletonMono<AIAudioPlayer>
 
         if (request.result != UnityWebRequest.Result.Success)
         {
-            Debug.LogError("音频下载失败：" + request.error);
+            UIError.AudioDownloadFailed.Show();
             yield break;
         }
 
@@ -44,14 +68,13 @@ public class AIAudioPlayer : SingletonMono<AIAudioPlayer>
 
         if (clip == null)
         {
-            Debug.LogError("音频解析失败");
+            UIError.AudioInvalid.Show();
             yield break;
         }
 
         audioSource.clip = clip;
         audioSource.Play();
 
-        Debug.Log($"开始播放语音，时长：{clip.length:F2}秒");
     }
 
     public void Stop()

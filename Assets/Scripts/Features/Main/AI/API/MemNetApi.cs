@@ -21,8 +21,10 @@ public sealed class MemNetApi
     {
         agentName = "npc_" + characterId;
         authorization = "Token " + apiKey;
+        string scope = AIKeyProvider.TryLoad(out var config) && Guid.TryParseExact(config.memorySlot, "N", out var slot)
+            ? "_" + slot.ToString("N") : "";
         pendingPath = Path.Combine(Application.persistentDataPath, "MemNet",
-            PlayerNamespace + "_" + Uri.EscapeDataString(agentName) + ".json");
+            PlayerNamespace + "_" + Uri.EscapeDataString(agentName) + scope + ".json");
         pending = LoadPending();
     }
 
@@ -48,8 +50,12 @@ public sealed class MemNetApi
             BaseUrl + "recall", JsonUtility.ToJson(body), authorization,
             json =>
             {
-                var reply = Parse(json, "回忆");
-                if (reply == null) return;
+                var reply = Parse(json);
+                if (reply == null)
+                {
+                    UIError.RecallFailed.Show();
+                    return;
+                }
                 string prompt = reply.data.memoryPrompt;
                 if (string.IsNullOrWhiteSpace(prompt))
                 {
@@ -60,7 +66,7 @@ public sealed class MemNetApi
                 Debug.Log($"[MemNet] 收到回忆文本，长度 {prompt.Length}。");
                 onRecall?.Invoke(prompt);
             },
-            error => WarnHttp("回忆", error),
+            UIError.RecallFailed,
             timeoutSeconds: 5);
     }
 
@@ -115,8 +121,12 @@ public sealed class MemNetApi
             BaseUrl + "memories", JsonUtility.ToJson(body), authorization,
             json =>
             {
-                var reply = Parse(json, "写入");
-                if (reply == null) return;
+                var reply = Parse(json);
+                if (reply == null)
+                {
+                    UIError.RememberFailed.Show();
+                    return;
+                }
                 if (!string.IsNullOrWhiteSpace(reply.data.taskId))
                 {
                     onAccepted();
@@ -131,9 +141,9 @@ public sealed class MemNetApi
                     Debug.Log($"[MemNet] 分析完成，新增 {info.newMemoryCount} 条记忆。");
                 }
                 else
-                    Debug.LogWarning($"[MemNet] 未确认记忆提交结果，请查后台日志。code={reply.code}");
+                    UIError.RememberFailed.Show();
             },
-            error => WarnHttp("写入", error),
+            UIError.RememberFailed,
             timeoutSeconds: 15);
     }
 
@@ -228,27 +238,17 @@ public sealed class MemNetApi
         }
     }
 
-    private static Reply Parse(string json, string action)
+    private static Reply Parse(string json)
     {
         try
         {
             var reply = JsonUtility.FromJson<Reply>(json);
-            if (reply?.data != null) return reply;
-            Debug.LogWarning($"[MemNet] {action}响应缺少 data，请查后台日志。code={reply?.code}");
+            return reply?.data == null ? null : reply;
         }
         catch (ArgumentException)
         {
-            Debug.LogWarning($"[MemNet] {action}响应 JSON 无法解析。");
+            return null;
         }
-        return null;
-    }
-
-    private static void WarnHttp(string action, string error)
-    {
-        // AIHttpClient 的错误以 HTTP 状态码开头。不要把整个响应体打印到控制台。
-        int.TryParse(error?.Split(' ')[0], out int status);
-        string reason = status == 0 ? "网络异常或超时" : $"HTTP {status}";
-        Debug.LogWarning($"[MemNet] {action}失败，{reason}。本轮聊天继续。");
     }
 
     // JsonUtility 序列化字段。C# 的 @namespace 会在 JSON 中写成 namespace。
@@ -283,7 +283,6 @@ public sealed class MemNetApi
     [Serializable]
     private class Reply
     {
-        public string code;
         public Data data;
     }
 

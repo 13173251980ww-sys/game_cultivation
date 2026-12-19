@@ -15,15 +15,8 @@ public static class AIChatService
         AIConfig config,
         AICharacter character,
         string input,
-        Action<string> onSuccess,
-        Action<string> onError)
+        Action<string> onSuccess)
     {
-        if (string.IsNullOrWhiteSpace(input))
-        {
-            onError?.Invoke("输入内容不能为空");
-            yield break;
-        }
-
         // 创建请求
         LLMRequest request = new LLMRequest
         {
@@ -57,75 +50,42 @@ public static class AIChatService
         request.messages.AddRange(character.RecentMessages);
         request.messages.Add(new AIMessage("user", userContent));
 
-        // 保存AI回答
-        AIResponse response = null;
+        // 底层已把失败原因交给统一提示。只有成功回复才进入结算流程。
+        string result = null;
+        yield return LLMApi.Chat(config, request, json => result = json);
+        if (result == null) yield break;
 
-        // 请求大语言模型
-        yield return LLMApi.Chat(
-            config,
-            request,
-            result =>
-            {
-                if (string.IsNullOrWhiteSpace(result))
-                {
-                    onError?.Invoke("AI返回内容为空");
-                    return;
-                }
-
-                try
-                {
-                    response = JsonUtility.FromJson<AIResponse>(result);
-                }
-                catch (Exception e)
-                {
-                    onError?.Invoke("AI回答解析失败：" + e.Message);
-                    return;
-                }
-
-                if (response == null ||
-                    string.IsNullOrWhiteSpace(response.text))
-                {
-                    response = null;
-                    onError?.Invoke("AI回答缺少中文内容");
-                    return;
-                }
-
-                // 本轮已经按原关系生成回答，结算后的阶段从下一轮开始生效。
-                character.Affection?.ApplyTurn(input, response.affectionEvent, hasContext);
-                character.AddTurn(input, response.ToDialogueJson());
-                if (memory != null && memory.QueueTurn(input, response.text))
-                    AIMgr.Instance.StartCoroutine(memory.SubmitBatches());
-
-                var diary = character.Diary;
-                if (diary != null && diary.AddTurn(input, response.text, character.Affection?.LevelName, DateTime.Now))
-                    AIMgr.Instance.StartCoroutine(diary.WritePending(config));
-
-                // 不等待记忆写入、日记或语音合成。
-                onSuccess?.Invoke(response.text);
-            },
-            onError);
-
-        // 检查是否存在日语回答
-        if (response == null ||
-            string.IsNullOrWhiteSpace(response.voiceText))
+        AIResponse response;
+        try
         {
+            response = JsonUtility.FromJson<AIResponse>(result);
+        }
+        catch (ArgumentException)
+        {
+            UIError.ReplyInvalid.Show();
+            yield break;
+        }
+        if (string.IsNullOrWhiteSpace(response?.text))
+        {
+            UIError.ReplyTextMissing.Show();
             yield break;
         }
 
-        Debug.Log("日语回答：" + response.voiceText);
+        // 本轮已经按原关系生成回答，结算后的阶段从下一轮开始生效。
+        character.Affection?.ApplyTurn(input, response.affectionEvent, hasContext);
+        character.AddTurn(input, response.ToDialogueJson());
+        if (memory != null && memory == character.Memory && memory.QueueTurn(input, response.text))
+            AIMgr.Instance.StartCoroutine(memory.SubmitBatches());
 
-        // 合成并播放语音
-        yield return TTSApi.Generate(
-            config,
-            response.voiceText,
-            character.Config.voiceId,
-            url =>
-            {
-                AIAudioPlayer.Instance.Play(url);
-            },
-            error =>
-            {
-                Debug.LogError("语音合成失败：" + error);
-            });
+        var diary = character.Diary;
+        if (diary != null && diary.AddTurn(input, response.text, character.Affection?.LevelName, DateTime.Now))
+            AIMgr.Instance.StartCoroutine(diary.WritePending(config));
+
+        onSuccess?.Invoke(response.text);
+
+        // 语音单独合成。失败时提示原因，已经成功的文本不重发、不重复结算。
+        if (!string.IsNullOrWhiteSpace(response.voiceText))
+            AIMgr.Instance.StartCoroutine(TTSApi.Generate(config, response.voiceText,
+                character.Config.voiceId, url => AIAudioPlayer.Instance.Play(url)));
     }
 }

@@ -16,7 +16,17 @@ MonoBehaviour:
   m_Data:
     m_SerializedData: []
   m_GUID: 3e2060120a7058347bd66f090e5125b7
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: aa6d10319edf5a3e83b8c89df0a8fdb6
+    m_Address: Music/MainDusk
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e214905bfa195e81a98627a1ae4b11aa
+    m_Address: Music/MainRoom
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 04279d0f1f883454ca1d2fa2874faf0d, type: 2}
   m_SchemaSet:

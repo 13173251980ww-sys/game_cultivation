@@ -10,6 +10,9 @@ public class AffectionData
     /// <summary>当前好感度。</summary>
     public int currentValue;
 
+    // 到达过的最高阶段用于永久解锁服装，不参与当前关系或计分。
+    public AffectionLevel unlockedLevel;
+
     /// <summary>今日累计增加的好感度。</summary>
     public int todayGain;
 

@@ -62,6 +62,7 @@ public class PoolData
 /// </summary>
 public class PoolMgr : BaseMgr<PoolMgr>
 {
+    [UnityEngine.Scripting.Preserve]
     private PoolMgr(){}
     
     // 所有分类对象池的根节点

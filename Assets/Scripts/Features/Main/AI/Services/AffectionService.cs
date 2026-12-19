@@ -19,11 +19,14 @@ public sealed class AffectionService
     public int DailyLimit => config.dailyGainLimit;
     public int TodayGain => Today(clock()) == data.lastDate ? data.todayGain : 0;
     public AffectionLevel Level => GetLevel(Value);
+    public AffectionLevel UnlockedLevel => data.unlockedLevel;
     public string SavePath => store.FilePath;
     public int LastDelta { get; private set; }
     public string LastReason { get; private set; } = "尚未结算";
 
-    public string LevelName => Level switch
+    public string LevelName => NameOf(Level);
+
+    public static string NameOf(AffectionLevel level) => level switch
     {
         AffectionLevel.Acquaintance => "熟悉",
         AffectionLevel.Friend => "朋友",
@@ -59,6 +62,11 @@ public sealed class AffectionService
         // 从备份恢复后立即修复主存档，即使玩家没有再触发加减分。
         dirty = store.NeedsRepair || clamped != data.currentValue;
         data.currentValue = clamped;
+        if (data.unlockedLevel < Level || data.unlockedLevel > AffectionLevel.Bond)
+        {
+            data.unlockedLevel = Level;
+            dirty = true;
+        }
         RefreshDay(clock());
         SaveIfNeeded();
     }
@@ -110,6 +118,7 @@ public sealed class AffectionService
         if (LastDelta != 0)
         {
             data.currentValue += LastDelta;
+            if (data.unlockedLevel < Level) data.unlockedLevel = Level;
             // 扣分不返还当天已经用掉的加分额度。
             if (LastDelta > 0) data.todayGain += LastDelta;
             dirty = true;

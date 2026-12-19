@@ -28,6 +28,26 @@ public class UIMgr:BaseMgr<UIMgr>
     
     public Camera UICamera => _uiCamera;
 
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void LockPortrait()
+    {
+        Application.focusChanged -= RestorePortrait;
+        Application.focusChanged += RestorePortrait;
+        RestorePortrait(true);
+    }
+
+    private static void RestorePortrait(bool focused)
+    {
+        if (!focused) return;
+        Screen.autorotateToPortrait = true;
+        Screen.autorotateToPortraitUpsideDown = false;
+        Screen.autorotateToLandscapeLeft = false;
+        Screen.autorotateToLandscapeRight = false;
+        Screen.orientation = ScreenOrientation.Portrait;
+    }
+#endif
+
     internal void SetScreenSpaceOverlay(bool enabled)
     {
         _uiCanvas.renderMode = enabled ? RenderMode.ScreenSpaceOverlay : RenderMode.ScreenSpaceCamera;
@@ -45,6 +65,7 @@ public class UIMgr:BaseMgr<UIMgr>
     // 以面板类名为键，保存已创建的面板实例
     private Dictionary<string,BasePanel> _panelDic = new Dictionary<string, BasePanel>();
     
+    [UnityEngine.Scripting.Preserve]
     private UIMgr()
     {
         InitializeCanvas();
@@ -154,7 +175,7 @@ public class UIMgr:BaseMgr<UIMgr>
             var parent = GetLayerFather(layer);
             if (panel == null || parent == null)
             {
-                ABMgr.Instance.RealeaseInstanceAsync(panelObj);
+                ABMgr.Instance.ReleaseInstance(panelObj);
                 Debug.LogError($"无法显示 {panelName}，请检查预制体脚本和 UI 层级。");
                 onFailure?.Invoke();
                 return;
@@ -164,7 +185,7 @@ public class UIMgr:BaseMgr<UIMgr>
             // 此时释放当前重复实例，显示已缓存的面板。
             if (_panelDic.TryGetValue(panelName, out var existingPanel) && existingPanel != null)
             {
-                ABMgr.Instance.RealeaseInstanceAsync(panelObj);
+                ABMgr.Instance.ReleaseInstance(panelObj);
                 
                 var existing = (T)existingPanel;
                 existing.ShowMe();
@@ -222,7 +243,7 @@ public class UIMgr:BaseMgr<UIMgr>
             _panelDic[panelName].HideMe(() =>
             {
                 // 通过 ABMgr 释放 Addressables 创建的面板实例
-                ABMgr.Instance.RealeaseInstanceAsync(_panelDic[panelName].gameObject);
+                ABMgr.Instance.ReleaseInstance(_panelDic[panelName].gameObject);
                 _panelDic.Remove(panelName);
             });
         }

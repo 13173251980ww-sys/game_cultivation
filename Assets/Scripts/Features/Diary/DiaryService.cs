@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class DiaryService
 {
     public const int TurnsPerEntry = 8;
-    internal delegate IEnumerator Writer(AIConfig config, LLMRequest request, Action<string> success, Action<string> error);
+    internal delegate IEnumerator Writer(AIConfig config, LLMRequest request, Action<string> success);
 
     private readonly AICharacterConfig character;
     private readonly DiaryStore store;
@@ -80,10 +80,12 @@ public sealed class DiaryService
                 var batch = data.pending.GetRange(0, TurnsPerEntry);
                 var request = DiaryWriter.CreateRequest(config, character, batch);
                 string result = null;
-                yield return writer(config, request, json => result = json, _ => result = null);
+                yield return writer(config, request, json => result = json);
                 string body = DiaryWriter.ReadBody(result);
                 if (body == null)
                 {
+                    // 没收到结果时，底层已提示过本次请求的具体错误。
+                    if (result != null) UIError.DiaryInvalid.Show();
                     data.failed = true;
                     Save();
                     yield break;

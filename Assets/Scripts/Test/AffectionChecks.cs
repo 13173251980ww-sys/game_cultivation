@@ -72,6 +72,25 @@ public static class AffectionChecks
             Expect(repaired.currentValue == previousValue && repaired.todayGain == service.TodayGain, "立即修复主存档");
             Expect(File.ReadAllText(store.FilePath + ".bak") == backup, "保留有效备份");
             Expect(File.ReadAllText(store.FilePath + ".invalid") == "{}", "隔离无效主存档");
+
+            // 旧档只含当前值，首次读取时补齐已解锁阶段。
+            Expect(store.Save(new AffectionData
+            {
+                currentValue = config.friendValue - 1,
+                lastDate = now.ToString(AffectionStore.DateFormat)
+            }), "迁移测试准备");
+            service = Open(store);
+            Expect(service.UnlockedLevel == AffectionLevel.Acquaintance &&
+                OutfitRules.CanWear("Outfit04_Bomber", service) &&
+                !OutfitRules.CanWear("Outfit05_Shirt", service), "旧存档按当前阶段解锁");
+            Expect(service.ApplyTurn("今天辛苦了", "Care", true) == 1 &&
+                OutfitRules.CanWear("Outfit05_Shirt", service), "跨过服装解锁阈值");
+            service.ApplyTurn("一次测试", "Belittle", true);
+            service = Open(store);
+            Expect(service.Level == AffectionLevel.Acquaintance && service.UnlockedLevel == AffectionLevel.Friend &&
+                OutfitRules.CanWear("Outfit05_Shirt", service), "扣分后重启仍可换装");
+            Expect(OutfitRules.CanWear(OutfitRules.Default, null) &&
+                !OutfitRules.CanWear("OutfitUnknown", service), "缺少配置与未知卡片");
         }
         finally
         {
