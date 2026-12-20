@@ -9,7 +9,7 @@ using UnityEngine;
 public sealed class DiaryService
 {
     public const int TurnsPerEntry = 8;
-    internal delegate IEnumerator Writer(AIConfig config, DiaryRequest request, Action<string> success);
+    public delegate IEnumerator Writer(AIConfig config, DiaryRequest request, Action<string> success);
 
     private readonly AICharacterConfig character;
     private readonly DiaryStore store;
@@ -23,17 +23,17 @@ public sealed class DiaryService
     public bool HasUnsavedChanges { get; private set; }
     public bool CanWrite => !IsWriting && PendingTurns >= TurnsPerEntry;
     public string SavePath => store.FilePath;
-    internal bool ShouldResume => CanWrite && !data.failed;
+    public bool ShouldResume => CanWrite && !data.failed;
     public event Action Changed;
 
-    internal static DiaryService Open(AICharacterConfig character)
+    public static DiaryService Open(AICharacterConfig character)
     {
         if (string.IsNullOrWhiteSpace(character.characterId)) return null;
         var directory = Path.Combine(Application.persistentDataPath, "Diary");
         return new DiaryService(character, new DiaryStore(directory, character.characterId));
     }
 
-    internal DiaryService(AICharacterConfig character, DiaryStore store, Writer writer = null)
+    public DiaryService(AICharacterConfig character, DiaryStore store, Writer writer = null)
     {
         this.character = character;
         this.store = store;
@@ -43,7 +43,7 @@ public sealed class DiaryService
     }
 
     /// <summary>只接收有效的玩家原话和中文回复。返回是否应启动后台写作。</summary>
-    internal bool AddTurn(string player, string answer, string relationship, DateTime localTime)
+    public bool AddTurn(string player, string answer, string relationship, DateTime localTime)
     {
         if (string.IsNullOrWhiteSpace(player) || string.IsNullOrWhiteSpace(answer)) return false;
         data.pending.Add(new DiaryTurn
@@ -67,7 +67,7 @@ public sealed class DiaryService
         return text.Substring(0, end) + "…";
     }
 
-    internal IEnumerator WritePending(AIConfig config)
+    public IEnumerator WritePending(AIConfig config)
     {
         if (!CanWrite || config == null) yield break;
         IsWriting = true;
@@ -112,7 +112,7 @@ public sealed class DiaryService
         SaveIfNeeded();
     }
 
-    internal void SaveIfNeeded()
+    public void SaveIfNeeded()
     {
         if (!HasUnsavedChanges || !store.Save(data, finishedEntry)) return;
         HasUnsavedChanges = false;

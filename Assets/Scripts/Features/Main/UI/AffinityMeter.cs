@@ -15,7 +15,7 @@ public sealed class AffinityMeter : MonoBehaviour
     private int target;
     private AffectionLevel unlocked;
 
-    internal static string Summary(AffectionService affection)
+    public static string Summary(AffectionService affection)
     {
         if (affection.Value >= affection.MaxValue) return "好感度已满";
         string today = $"今日好感 +{affection.TodayGain}/{affection.DailyLimit}";

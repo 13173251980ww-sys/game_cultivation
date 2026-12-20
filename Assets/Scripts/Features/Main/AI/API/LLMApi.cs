@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class LLMApi
 {
-    internal static IEnumerator Chat(AIConfig config, DialogueRequest request, Action<AIResponse> onSuccess)
+    public static IEnumerator Chat(AIConfig config, DialogueRequest request, Action<AIResponse> onSuccess)
     {
         return Send(config.dialogueUrl, request, choice =>
         {
@@ -13,7 +13,7 @@ public static class LLMApi
         });
     }
 
-    internal static IEnumerator WriteDiary(AIConfig config, DiaryRequest request, Action<string> onSuccess)
+    public static IEnumerator WriteDiary(AIConfig config, DiaryRequest request, Action<string> onSuccess)
     {
         return Send(config.llmUrl, request, choice =>
         {

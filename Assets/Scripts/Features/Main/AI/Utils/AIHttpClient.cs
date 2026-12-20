@@ -42,7 +42,7 @@ public static class AIHttpClient
     }
 
     // 不读取失败响应体。只根据 HTTP 状态和服务类型选择已登记的提示。
-    internal static UIError Failure(long status, UIError fallback) => status switch
+    public static UIError Failure(long status, UIError fallback) => status switch
     {
         0 or 408 or 504 => UIError.NoConnection,
         429 => UIError.TooManyRequests,

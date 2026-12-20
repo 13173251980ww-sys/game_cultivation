@@ -8,7 +8,7 @@ using System.ComponentModel;
 #endif
 
 /// <summary>只在本机保存玩家自行输入的配置。系统存储不可用时报告失败，不降级为明文。</summary>
-internal static class DeviceSettingsStore
+public static class DeviceSettingsStore
 {
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
     [StructLayout(LayoutKind.Sequential)]
@@ -55,7 +55,7 @@ internal static class DeviceSettingsStore
         }
     }
 
-    internal static string Load()
+    public static string Load()
     {
         if (!File.Exists(PathName)) return "";
         var bytes = Protect(File.ReadAllBytes(PathName), false);
@@ -63,7 +63,7 @@ internal static class DeviceSettingsStore
         finally { Array.Clear(bytes, 0, bytes.Length); }
     }
 
-    internal static void Save(string json)
+    public static void Save(string json)
     {
         string path = PathName;
         string temp = path + ".tmp";
@@ -86,7 +86,7 @@ internal static class DeviceSettingsStore
 #elif UNITY_ANDROID && !UNITY_EDITOR
     private const string Plugin = "com.cultivation.local.SettingsVault";
 
-    internal static string Load()
+    public static string Load()
     {
         using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
         using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
@@ -94,7 +94,7 @@ internal static class DeviceSettingsStore
         return bridge.CallStatic<string>("load", activity);
     }
 
-    internal static void Save(string json)
+    public static void Save(string json)
     {
         using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
         using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
@@ -106,7 +106,7 @@ internal static class DeviceSettingsStore
     [DllImport("__Internal")] private static extern void CultivationFreeSettings(IntPtr data);
     [DllImport("__Internal")] private static extern int CultivationWriteSettings(byte[] value, int length);
 
-    internal static string Load()
+    public static string Load()
     {
         int size = CultivationReadSettings(out IntPtr data);
         if (size < 0) throw new InvalidOperationException();
@@ -115,7 +115,7 @@ internal static class DeviceSettingsStore
         finally { CultivationFreeSettings(data); }
     }
 
-    internal static void Save(string json)
+    public static void Save(string json)
     {
         var bytes = Encoding.UTF8.GetBytes(json);
         try
@@ -125,7 +125,7 @@ internal static class DeviceSettingsStore
         finally { Array.Clear(bytes, 0, bytes.Length); }
     }
 #else
-    internal static string Load() => "";
-    internal static void Save(string json) => throw new PlatformNotSupportedException();
+    public static string Load() => "";
+    public static void Save(string json) => throw new PlatformNotSupportedException();
 #endif
 }

@@ -147,7 +147,7 @@ public sealed class TimeWeatherDisplay : MonoBehaviour
         requesting = false;
     }
 
-    internal bool ApplyWeather(string json)
+    public bool ApplyWeather(string json)
     {
         if (string.IsNullOrWhiteSpace(json) || json.Contains("null")) return false;
         var report = new Report();
@@ -172,7 +172,7 @@ public sealed class TimeWeatherDisplay : MonoBehaviour
         symbol.SetCondition(null);
     }
 
-    internal static string Describe(int code) => code switch
+    public static string Describe(int code) => code switch
     {
         0 or 1 => "晴",
         2 => "多云",

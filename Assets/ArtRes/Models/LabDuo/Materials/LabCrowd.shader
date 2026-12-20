@@ -5,6 +5,7 @@ Shader "Battle/Lab Crowd"
         [MainTexture] _MainTex ("Turntable", 2D) = "white" {}
         [MainColor] _Color ("Tint", Color) = (1,1,1,1)
         _Cutoff ("Edge", Range(0.2,0.8)) = 0.43
+        _IdleAmount ("Idle Breathing", Range(0,0.1)) = 0
     }
 
     SubShader
@@ -25,6 +26,7 @@ Shader "Battle/Lab Crowd"
             sampler2D _MainTex;
             half4 _Color;
             half _Cutoff;
+            float _IdleAmount;
 
             struct Input
             {
@@ -66,6 +68,10 @@ Shader "Battle/Lab Crowd"
                 // Align the sampled feet with the projected root even between bands.
                 centre += up * (0.5 * h * (1.0 - rise - dot(up,axis)));
                 float3 p = centre + h * ((v.uv.x - 0.5) * 0.76 * right + (v.uv.y - 0.5) * 1.12 * up);
+                // Match the 2.4 s idle loop, keeping the projected feet fixed.
+                float phase = dot(unity_ObjectToWorld._m03_m23, float2(1.73, 2.31));
+                float breath = _IdleAmount * sin(_Time.y * 2.617994 + phase);
+                p += up * h * breath * ((v.uv.y - 0.5) * 1.12 + 0.5 * (1.0 - rise));
                 o.position = UnityWorldToClipPos(p);
                 o.uv = (float2(col, v.unit.x + row) + v.uv) * float2(0.0625, 0.125);
                 return o;

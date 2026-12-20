@@ -50,7 +50,7 @@ public sealed class AffectionService
     }
 
     // 可替换的时钟和存档目录方便离线验证跨天、冷却与重新启动。
-    internal AffectionService(AffectionConfig config, AffectionStore store, Func<DateTimeOffset> clock)
+    public AffectionService(AffectionConfig config, AffectionStore store, Func<DateTimeOffset> clock)
     {
         this.config = config;
         this.store = store;
@@ -188,7 +188,7 @@ public sealed class AffectionService
         dirty = true;
     }
 
-    internal void SaveIfNeeded()
+    public void SaveIfNeeded()
     {
         if (dirty && store.Save(data)) dirty = false;
     }

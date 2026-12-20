@@ -1,9 +1,9 @@
 /// <summary>预制体按钮名与 Addressables 标签相同。解锁跟随角色配置中的关系阈值。</summary>
-internal static class OutfitRules
+public static class OutfitRules
 {
-    internal const string Default = "Outfit08_LabCoat";
+    public const string Default = "Outfit08_LabCoat";
 
-    internal static AffectionLevel? Required(string outfit) => outfit switch
+    public static AffectionLevel? Required(string outfit) => outfit switch
     {
         Default or "Outfit01_BlueRibbon" or "Outfit03_Sailor" => AffectionLevel.Stranger,
         "Outfit04_Bomber" => AffectionLevel.Acquaintance,
@@ -14,7 +14,7 @@ internal static class OutfitRules
         _ => null
     };
 
-    internal static bool CanWear(string outfit, AffectionService affection) =>
+    public static bool CanWear(string outfit, AffectionService affection) =>
         Required(outfit) is AffectionLevel level &&
         level <= (affection?.UnlockedLevel ?? AffectionLevel.Stranger);
 }

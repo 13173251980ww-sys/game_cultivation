@@ -4,7 +4,7 @@ using UnityEngine.UI;
 /// <summary>随纸面移动的窄折痕。边缘透明，不需要复制整张日记或生成贴图。</summary>
 public sealed class PageFold : MaskableGraphic
 {
-    internal static PageFold Create(RectTransform paper)
+    public static PageFold Create(RectTransform paper)
     {
         var fold = new GameObject("PageFold", typeof(RectTransform)).AddComponent<PageFold>();
         var rect = fold.rectTransform;

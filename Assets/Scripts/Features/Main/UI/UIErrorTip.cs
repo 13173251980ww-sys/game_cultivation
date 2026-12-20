@@ -20,7 +20,7 @@ public sealed class UIErrorTip : MonoBehaviour
         pending.Clear();
     }
 
-    internal static UIErrorTip Install(MainPanel main)
+    public static UIErrorTip Install(MainPanel main)
     {
         if (instance != null) return instance;
         var rect = (RectTransform)new GameObject("ErrorTip", typeof(RectTransform)).transform;
@@ -39,7 +39,7 @@ public sealed class UIErrorTip : MonoBehaviour
         return instance;
     }
 
-    internal static void Post(UIError error)
+    public static void Post(UIError error)
     {
         if (!Application.isPlaying || pending.Contains(error)) return;
         pending.Enqueue(error);

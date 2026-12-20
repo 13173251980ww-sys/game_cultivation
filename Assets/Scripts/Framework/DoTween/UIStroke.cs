@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>少量 UI 矢量装饰共用的线段、圆盘和圆环。</summary>
-internal static class UIStroke
+public static class UIStroke
 {
-    internal static void Line(this VertexHelper mesh, Vector2 a, Vector2 b, float width, Color32 color)
+    public static void Line(this VertexHelper mesh, Vector2 a, Vector2 b, float width, Color32 color)
     {
         Vector2 n = Vector2.Perpendicular((b - a).normalized) * width * .5f;
         int v = mesh.currentVertCount;
@@ -16,7 +16,7 @@ internal static class UIStroke
         mesh.AddTriangle(v, v + 2, v + 3);
     }
 
-    internal static void Circle(this VertexHelper mesh, Vector2 center, float radius, float edge,
+    public static void Circle(this VertexHelper mesh, Vector2 center, float radius, float edge,
         Color32 fill, Color32 border)
     {
         bool solid = fill.a != 0;

@@ -4,7 +4,7 @@ using System.Text;
 using UnityEngine;
 
 /// <summary>只用本批素材单独写作，避开聊天的好感度、记忆和语音流程。</summary>
-internal static class DiaryWriter
+public static class DiaryWriter
 {
     [Serializable]
     private sealed class Material
@@ -18,7 +18,7 @@ internal static class DiaryWriter
         public string body;
     }
 
-    internal static DiaryRequest CreateRequest(AIConfig config, AICharacterConfig character, List<DiaryTurn> batch)
+    public static DiaryRequest CreateRequest(AIConfig config, AICharacterConfig character, List<DiaryTurn> batch)
     {
         var last = batch[batch.Count - 1];
         var prompt = new StringBuilder();
@@ -40,7 +40,7 @@ internal static class DiaryWriter
         return request;
     }
 
-    internal static string ReadBody(string json)
+    public static string ReadBody(string json)
     {
         if (string.IsNullOrWhiteSpace(json)) return null;
         try

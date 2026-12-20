@@ -20,7 +20,7 @@ public class AICharacter
         ReloadMemory();
     }
 
-    internal void ReloadMemory() => Memory = MemNetApi.Create(Config.characterId);
+    public void ReloadMemory() => Memory = MemNetApi.Create(Config.characterId);
 
     //用来保留短期记忆
     public void AddTurn(string input, string replyJson)

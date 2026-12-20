@@ -4,24 +4,24 @@ using System.IO;
 using UnityEngine;
 
 /// <summary>每个角色一份 JSON。保留上一次有效存档，避免写入中断导致数据丢失。</summary>
-internal sealed class AffectionStore
+public sealed class AffectionStore
 {
-    internal const string DateFormat = "yyyy-MM-dd";
-    internal const string IncompleteWarning = "[好感度] 存档内容不完整，已跳过。";
-    internal const string RestoredWarning = "[好感度] 已恢复上一次有效存档。";
+    public const string DateFormat = "yyyy-MM-dd";
+    public const string IncompleteWarning = "[好感度] 存档内容不完整，已跳过。";
+    public const string RestoredWarning = "[好感度] 已恢复上一次有效存档。";
     private readonly Action<string> reportWarning;
-    internal string FilePath { get; }
+    public string FilePath { get; }
     private string BackupPath => FilePath + ".bak";
-    internal bool NeedsRepair { get; private set; }
+    public bool NeedsRepair { get; private set; }
 
-    internal AffectionStore(string directory, string characterId, Action<string> reportWarning = null)
+    public AffectionStore(string directory, string characterId, Action<string> reportWarning = null)
     {
         FilePath = Path.Combine(directory, "character_" + Uri.EscapeDataString(characterId.Trim()) + ".json");
         // 只允许当前存档实例接管警告，避免离线验证影响游戏的控制台输出。
         this.reportWarning = reportWarning ?? Debug.LogWarning;
     }
 
-    internal AffectionData Load()
+    public AffectionData Load()
     {
         var data = Read(FilePath);
         NeedsRepair = data == null;
@@ -56,7 +56,7 @@ internal sealed class AffectionStore
         return null;
     }
 
-    internal bool Save(AffectionData data)
+    public bool Save(AffectionData data)
     {
         try
         {

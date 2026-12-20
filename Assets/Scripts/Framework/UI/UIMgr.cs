@@ -48,7 +48,7 @@ public class UIMgr:BaseMgr<UIMgr>
     }
 #endif
 
-    internal void SetScreenSpaceOverlay(bool enabled)
+    public void SetScreenSpaceOverlay(bool enabled)
     {
         _uiCanvas.renderMode = enabled ? RenderMode.ScreenSpaceOverlay : RenderMode.ScreenSpaceCamera;
         _uiCanvas.worldCamera = enabled ? null : _uiCamera;
@@ -210,7 +210,7 @@ public class UIMgr:BaseMgr<UIMgr>
         }, onFailure);
     }
 
-    internal void Navigate<TFrom, TTo>(TFrom current, E_UILayer layer, bool keepCurrent = false)
+    public void Navigate<TFrom, TTo>(TFrom current, E_UILayer layer, bool keepCurrent = false)
         where TFrom : BasePanel
         where TTo : BasePanel
     {

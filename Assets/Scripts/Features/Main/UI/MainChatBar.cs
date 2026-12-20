@@ -18,7 +18,7 @@ public sealed class MainChatBar : MonoBehaviour
     private Vector2 replyOrigin;
     private string deferredTitle, deferredText;
     private AIMgr manager;
-    internal bool HasReply => input.readOnly || replyPanel.gameObject.activeSelf || bubble.IsVisible;
+    public bool HasReply => input.readOnly || replyPanel.gameObject.activeSelf || bubble.IsVisible;
 
     private void Awake()
     {

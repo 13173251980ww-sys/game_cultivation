@@ -14,7 +14,7 @@ public sealed class InputFeedback : MonoBehaviour, ISelectHandler, IDeselectHand
     private float nextTypingSound;
     private bool focused;
 
-    internal void Bind(InputField field, Image glyph, Text heading = null)
+    public void Bind(InputField field, Image glyph, Text heading = null)
     {
         icon = glyph;
         label = heading;

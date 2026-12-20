@@ -1,7 +1,7 @@
 ﻿using System;
 
 // 同一组名字用于约束模型返回值和本地校验。分值只能由 AffectionService 决定。
-internal enum AffectionEvent
+public enum AffectionEvent
 {
     None, Care, Listen, RememberDetails, KeepPromise, Belittle, Insult, IgnoreBoundary, DeepExchange
 }
@@ -15,7 +15,7 @@ public class AIResponse
 
     public string affectionEvent;
 
-    internal static bool TryRead(LLMResponse.Choice choice, out AIResponse reply, out UIError error)
+    public static bool TryRead(LLMResponse.Choice choice, out AIResponse reply, out UIError error)
     {
         reply = null;
         error = UIError.InteractionInvalid;

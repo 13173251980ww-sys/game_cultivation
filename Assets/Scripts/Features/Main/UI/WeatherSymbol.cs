@@ -6,7 +6,7 @@ public sealed class WeatherSymbol : MaskableGraphic
 {
     private string condition;
 
-    internal static WeatherSymbol Create(Image original)
+    public static WeatherSymbol Create(Image original)
     {
         var symbol = new GameObject("WeatherSymbol", typeof(RectTransform)).AddComponent<WeatherSymbol>();
         var rect = symbol.rectTransform;
@@ -19,7 +19,7 @@ public sealed class WeatherSymbol : MaskableGraphic
         return symbol;
     }
 
-    internal void SetCondition(string text)
+    public void SetCondition(string text)
     {
         condition = text;
         enabled = text != null && text != "晴";

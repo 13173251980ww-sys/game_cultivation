@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 [Serializable]
-internal sealed class AIUserSettings
+public sealed class AIUserSettings
 {
     public string deepSeek = "";
     public string memNet = "";
@@ -10,11 +10,11 @@ internal sealed class AIUserSettings
     public string dashScope = "";
     public string voiceId = "";
 
-    internal bool Empty => string.IsNullOrEmpty(deepSeek) && string.IsNullOrEmpty(memNet)
+    public bool Empty => string.IsNullOrEmpty(deepSeek) && string.IsNullOrEmpty(memNet)
         && string.IsNullOrEmpty(dashScope) && string.IsNullOrEmpty(voiceId);
 }
 
-internal static class AIKeyProvider
+public static class AIKeyProvider
 {
     private static AIUserSettings saved;
 
@@ -22,7 +22,7 @@ internal static class AIKeyProvider
     private static void Reset() => saved = null;
 
     // 只把玩家自己保存的值交给设置面板。环境变量永远不回填到 UI。
-    internal static bool TryLoad(out AIUserSettings settings)
+    public static bool TryLoad(out AIUserSettings settings)
     {
         if (saved == null)
         {
@@ -41,7 +41,7 @@ internal static class AIKeyProvider
         return saved != null;
     }
 
-    internal static bool TrySave(AIUserSettings settings)
+    public static bool TrySave(AIUserSettings settings)
     {
         if (!TryLoad(out var previous)) return false;
         // 切换记忆服务密钥时隔离待上传记录，避免向另一个账号提交旧对话。
@@ -60,10 +60,10 @@ internal static class AIKeyProvider
         }
     }
 
-    internal static string VoiceOr(string fallback) =>
+    public static string VoiceOr(string fallback) =>
         TryLoad(out var data) && !string.IsNullOrWhiteSpace(data.voiceId) ? data.voiceId : fallback;
 
-    internal static string Read(string variable)
+    public static string Read(string variable)
     {
         if (TryLoad(out var data))
         {

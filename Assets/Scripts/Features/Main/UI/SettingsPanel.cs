@@ -16,7 +16,7 @@ public sealed class SettingsPanel : TweenPanel
     private RectTransform window;
     private CanvasGroup windowGroup, dimmer;
     private bool saved, closing;
-    internal Action<bool> Closed { get; set; }
+    public Action<bool> Closed { get; set; }
 
     public override void ShowMe()
     {

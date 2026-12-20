@@ -9,7 +9,7 @@ public sealed class TouchRipple : MaskableGraphic
     private Tween pulse;
     private float progress;
 
-    internal static TouchRipple Create(RectTransform parent)
+    public static TouchRipple Create(RectTransform parent)
     {
         var item = new GameObject("TouchRipple", typeof(RectTransform)).AddComponent<TouchRipple>();
         item.rectTransform.SetParent(parent, false);
@@ -19,7 +19,7 @@ public sealed class TouchRipple : MaskableGraphic
         return item;
     }
 
-    internal void Play(BaseEventData data)
+    public void Play(BaseEventData data)
     {
         if (!(data is PointerEventData tap) || tap.button != PointerEventData.InputButton.Left) return;
         var parent = (RectTransform)rectTransform.parent;

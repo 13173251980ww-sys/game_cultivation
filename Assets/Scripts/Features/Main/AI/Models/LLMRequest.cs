@@ -34,9 +34,9 @@ public sealed class DiaryRequest : LLMRequest
 
 /// <summary>一次对话只生成一组参数，游戏不执行模型指定的操作，也不回传工具结果。</summary>
 [Serializable]
-internal sealed class DialogueRequest : LLMRequest
+public sealed class DialogueRequest : LLMRequest
 {
-    internal const string FunctionName = "reply_to_player";
+    public const string FunctionName = "reply_to_player";
     public Tool[] tools = { new Tool() };
     public ToolChoice tool_choice = new ToolChoice();
 

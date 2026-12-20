@@ -24,16 +24,16 @@ public sealed class Live2DGraphic : MaskableGraphic
     private float responseStart, responseDuration, expression;
 
     public override Texture mainTexture => atlas != null ? atlas : Texture2D.whiteTexture;
-    internal bool HasFrame { get; private set; }
+    public bool HasFrame { get; private set; }
 
-    internal void React(int length, int delta)
+    public void React(int length, int delta)
     {
         responseStart = Time.unscaledTime;
         responseDuration = Mathf.Clamp(length * .11f, .72f, 2.35f);
         expression = delta < 0 ? -.4f : delta > 0 ? .85f : .36f;
     }
 
-    internal bool TrySetModel(CubismMoc nextMoc, Texture2D nextAtlas, CubismFadeMotionData nextIdle)
+    public bool TrySetModel(CubismMoc nextMoc, Texture2D nextAtlas, CubismFadeMotionData nextIdle)
     {
         if (nextMoc == null || nextAtlas == null || nextIdle == null)
             return false;

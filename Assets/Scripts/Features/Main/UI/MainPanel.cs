@@ -23,16 +23,16 @@ public sealed class MainPanel : TweenPanel
     private UIErrorTip errorTip;
     private Vector2 belowClock;
     private UINotice notice, upperNotice;
-    internal Vector2 ErrorPosition => belowClock + Vector2.down * (upperNotice.IsVisible ? 122 : 0);
+    public Vector2 ErrorPosition => belowClock + Vector2.down * (upperNotice.IsVisible ? 122 : 0);
     private string changedOutfit;
     private int outfitRequest;
     private bool restoringOutfit;
     private bool quitting;
     private static string OutfitPreference => "CurrentOutfit." + AIMgr.Instance.Character?.Config.characterId;
-    internal string CurrentOutfit { get; private set; } = OutfitRules.Default;
+    public string CurrentOutfit { get; private set; } = OutfitRules.Default;
 
-    internal RectTransform Clock => (RectTransform)timeWeather.transform.Find("TubeClock");
-    internal bool FirstFrameReady => night.HasValue && !restoringOutfit && character.HasFrame &&
+    public RectTransform Clock => (RectTransform)timeWeather.transform.Find("TubeClock");
+    public bool FirstFrameReady => night.HasValue && !restoringOutfit && character.HasFrame &&
         (night == true ? nightBackground : duskBackground).HasFrame;
 
     public override void ShowMe()
@@ -87,27 +87,27 @@ public sealed class MainPanel : TweenPanel
         }
     }
 
-    internal UINotice CreateNotice(Transform parent, Vector2 anchor, Vector2 pos) =>
+    public UINotice CreateNotice(Transform parent, Vector2 anchor, Vector2 pos) =>
         new UINotice(parent, Layout.Find("ChatBar").GetComponent<Image>(),
             GetControl<Text>("AffinityLabel").font, anchor, pos);
 
-    internal void ShowNotice(string message, string button)
+    public void ShowNotice(string message, string button)
     {
         // 发送中或已有回复时，把提示放在时钟下方，留出完整的对话区。
         var destination = chat.HasReply ? upperNotice : notice;
         destination.Show(message, Layout.Find(button + "/Icon").GetComponent<Image>().sprite);
     }
 
-    internal void ShowUnlock(AffectionLevel level)
+    public void ShowUnlock(AffectionLevel level)
     {
         if (!isActiveAndEnabled) return;
         upperNotice.Show("达到「" + AffectionService.NameOf(level) + "」，已解锁新服装",
             Layout.Find("WardrobeButton/Icon").GetComponent<Image>().sprite, 2.4f);
     }
 
-    internal void OnReply(int length, int delta) => character.React(length, delta);
+    public void OnReply(int length, int delta) => character.React(length, delta);
 
-    internal void OutfitSelected(string label)
+    public void OutfitSelected(string label)
     {
         changedOutfit = label;
         PlayerPrefs.SetString(OutfitPreference, CurrentOutfit);
@@ -163,7 +163,7 @@ public sealed class MainPanel : TweenPanel
         if (saved) ShowNotice("设置已保存", "SettingsButton");
     }
 
-    internal void ChangeOutfit(string outfit, UnityAction<bool> completed)
+    public void ChangeOutfit(string outfit, UnityAction<bool> completed)
     {
         if (!OutfitRules.CanWear(outfit, AIMgr.Instance.Character?.Affection))
         {
@@ -213,7 +213,7 @@ public sealed class MainPanel : TweenPanel
         Audio.ReleaseSounds();
     }
 
-    internal void SyncRoom(int hour, bool immediate)
+    public void SyncRoom(int hour, bool immediate)
     {
         bool toNight = hour < 7 || hour >= 19;
         if (night == toNight && (!immediate || roomFade == null)) return;

@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: 5ce251efb8ea4be28e79986296e34e34
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - okabePrefab: {fileID: 4852406901081103062, guid: 5398d31cd34f597429622e6119e05d42, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

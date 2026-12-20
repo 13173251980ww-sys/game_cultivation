@@ -4,21 +4,21 @@ using System.IO;
 using UnityEngine;
 
 /// <summary>每个角色一本日记。主文件和备份均为 Unity JsonUtility 生成的本地 JSON。</summary>
-internal sealed class DiaryStore
+public sealed class DiaryStore
 {
-    internal const string TimeFormat = "yyyy-MM-dd HH:mm";
-    internal string FilePath { get; }
+    public const string TimeFormat = "yyyy-MM-dd HH:mm";
+    public string FilePath { get; }
     private string Backup => FilePath + ".bak";
     private readonly Action<string> warn;
     private bool preserveBackup;
 
-    internal DiaryStore(string directory, string characterId, Action<string> reportWarning = null)
+    public DiaryStore(string directory, string characterId, Action<string> reportWarning = null)
     {
         FilePath = Path.Combine(directory, "character_" + Uri.EscapeDataString(characterId.Trim()) + ".json");
         warn = reportWarning ?? Debug.LogWarning;
     }
 
-    internal DiaryData Load(out bool recovered)
+    public DiaryData Load(out bool recovered)
     {
         var data = Read(FilePath);
         preserveBackup = data == null && File.Exists(FilePath);
@@ -58,7 +58,7 @@ internal sealed class DiaryStore
     private static bool ValidTime(string time) =>
         DateTime.TryParseExact(time, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
-    internal bool Save(DiaryData data, bool finishedEntry)
+    public bool Save(DiaryData data, bool finishedEntry)
     {
         try
         {

@@ -14,7 +14,7 @@ public sealed class LoadingPanel : TweenPanel
     private int lastNumber;
     private float elapsed;
 
-    internal void OpenFromMain<T>(MainPanel main) where T : BasePanel
+    public void OpenFromMain<T>(MainPanel main) where T : BasePanel
     {
         fill = GetControl<Image>("ProgressFill");
         digits = GetControl<Text>("ProgressText");

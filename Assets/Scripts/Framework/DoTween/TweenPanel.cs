@@ -28,7 +28,7 @@ public abstract class TweenPanel : BasePanel
     }
 
     // 保留背景铺满屏幕，只补足刘海和底部手势区超出既有留白的部分。
-    internal void ApplyInsets(Rect safe, float width, float height)
+    public void ApplyInsets(Rect safe, float width, float height)
     {
         if (safe.width <= 0 || safe.height <= 0 || width <= 0 || height <= 0) return;
         float scale = Mathf.Min(width / 1080f, height / 1920f);
@@ -54,8 +54,8 @@ public abstract class TweenPanel : BasePanel
     }
 
     // 目标面板虽已加载，但须等仪表确认完成才真正入场。
-    internal void HoldEntrance() => transition?.Pause();
-    internal void Reveal() => transition?.Play();
+    public void HoldEntrance() => transition?.Pause();
+    public void Reveal() => transition?.Play();
     protected void FinishEntrance() => transition?.Complete();
 
     protected Sequence EnterPage(string title)

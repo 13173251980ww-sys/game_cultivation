@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 从面板现有的字体和九宫格生成不拦截触摸的装饰。
-internal static class UIAccent
+public static class UIAccent
 {
-    internal static readonly Color Gold = new Color32(255, 193, 115, 255);
-    internal static readonly Color Cream = new Color32(255, 242, 215, 255);
+    public static readonly Color Gold = new Color32(255, 193, 115, 255);
+    public static readonly Color Cream = new Color32(255, 242, 215, 255);
 
-    internal static Image Image(Transform parent, string name, Vector2 size, Color color, Sprite sprite = null)
+    public static Image Image(Transform parent, string name, Vector2 size, Color color, Sprite sprite = null)
     {
         var item = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
         item.rectTransform.SetParent(parent, false);
@@ -19,7 +19,7 @@ internal static class UIAccent
         return item;
     }
 
-    internal static Text Label(Transform parent, string name, Font font, int size, Vector2 bounds)
+    public static Text Label(Transform parent, string name, Font font, int size, Vector2 bounds)
     {
         var item = new GameObject(name, typeof(RectTransform)).AddComponent<Text>();
         item.rectTransform.SetParent(parent, false);
@@ -37,7 +37,7 @@ internal static class UIAccent
     }
 }
 
-internal sealed class UINotice
+public sealed class UINotice
 {
     private readonly RectTransform rect;
     private readonly Image icon;
@@ -46,9 +46,9 @@ internal sealed class UINotice
     private Text warning;
     private readonly Vector2 origin;
     private Sequence motion;
-    internal bool IsVisible => rect.gameObject.activeSelf;
+    public bool IsVisible => rect.gameObject.activeSelf;
 
-    internal UINotice(Transform parent, Image skin, Font font, Vector2 anchor, Vector2 position)
+    public UINotice(Transform parent, Image skin, Font font, Vector2 anchor, Vector2 position)
     {
         var box = UIAccent.Image(parent, "Notice", new Vector2(650, 111), Color.white, skin.sprite);
         box.type = skin.type;
@@ -68,7 +68,7 @@ internal sealed class UINotice
         rect.gameObject.SetActive(false);
     }
 
-    internal void Show(string text, Sprite sprite, float hold = 1.65f)
+    public void Show(string text, Sprite sprite, float hold = 1.65f)
     {
         Hide();
         label.text = text;
@@ -97,7 +97,7 @@ internal sealed class UINotice
         motion.OnKill(() => motion = null);
     }
 
-    internal void Hide()
+    public void Hide()
     {
         motion?.Kill();
         rect.gameObject.SetActive(false);

@@ -7,8 +7,8 @@ public class AIAudioPlayer : SingletonMono<AIAudioPlayer>
     private AudioSource audioSource;
     private Coroutine playCoroutine;
     private readonly float[] samples = new float[256];
-    internal static bool Speaking { get; private set; }
-    internal static float MouthOpen { get; private set; }
+    public static bool Speaking { get; private set; }
+    public static float MouthOpen { get; private set; }
 
     private void Update()
     {

@@ -39,7 +39,7 @@ public sealed class AndroidPlayerVersionCheck : IPreprocessBuildWithReport
         Debug.Log($"[Android] {mode} ARM64 播放器与 Unity 编辑器版本一致。");
     }
 
-    internal static void VerifyLibrary(string library)
+    public static void VerifyLibrary(string library)
     {
         if (!File.Exists(library))
             throw new BuildFailedException($"没有找到安卓启动库，请检查 Android Build Support。\n{library}");
