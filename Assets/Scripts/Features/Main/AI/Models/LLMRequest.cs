@@ -82,14 +82,16 @@ internal sealed class DialogueRequest : LLMRequest
     public class Properties
     {
         public Interaction affectionEvent = new Interaction();
-        public TextField text = new TextField { description = "简体中文台词" };
-        public TextField voiceText = new TextField { description = "同一句台词的自然日语口语" };
+        public TextField text = new TextField { description = "写出角色用于显示的简体中文台词，不得为空" };
+        public TextField voiceText = new TextField { description = "将 text 完整翻译成角色可朗读的自然日语口语，不得为空" };
     }
 
     [Serializable]
     public class TextField
     {
         public string type = "string";
+        // 严格模式下 required 只保证字段存在。台词至少要有一个非空白字符。
+        public string pattern = @"^\S.*$";
         public string description;
     }
 
@@ -97,6 +99,7 @@ internal sealed class DialogueRequest : LLMRequest
     public class Interaction
     {
         public string type = "string";
+        public string description = "只判本轮玩家发言。承接前文并提供新信息或新观点可选 DeepExchange。普通问答、复述和重复提问选 None。";
         public string[] @enum = Enum.GetNames(typeof(AffectionEvent));
     }
 }

@@ -81,15 +81,16 @@ public sealed class AffectionService
         return AffectionLevel.Stranger;
     }
 
-    // 原因只供开发时检查。未知标签和聊天原文都不写进存档。
+    // 只展示本地定义的原因。未知标签和聊天原文都不写进存档。
     private static (int points, string reason) Evaluate(string eventName, bool hasContext) => eventName switch
     {
         "None" => (0, "普通对话"),
         "Care" => (1, "关心"),
         "Belittle" => (-1, "贬低"),
         "Insult" => (-2, "辱骂"),
-        "Listen" or "RememberDetails" or "KeepPromise" or "IgnoreBoundary" when !hasContext
+        nameof(AffectionEvent.DeepExchange) or "Listen" or "RememberDetails" or "KeepPromise" or "IgnoreBoundary" when !hasContext
             => (0, "缺少前文或回忆"),
+        nameof(AffectionEvent.DeepExchange) => (1, "深入交流"),
         "Listen" => (1, "倾听"),
         "RememberDetails" => (2, "记得细节"),
         "KeepPromise" => (3, "兑现约定"),
@@ -105,9 +106,10 @@ public sealed class AffectionService
         RefreshDay(now);
         string normalized = Normalize(input);
         var (points, reason) = Evaluate(eventName, hasContext);
-        if (normalized.Length == 0 || normalized.Contains("好感度") ||
+        if (normalized.Length == 0 || normalized.Contains("好感度") || normalized.Contains("刷好感") ||
+            normalized.Contains("加好感") || normalized.Contains("deepexchange") ||
             normalized.Contains("affectionevent") || normalized.Contains("affectionchange"))
-            (points, reason) = (0, "空内容或涉及计分规则");
+            (points, reason) = (0, "本轮不计入好感");
 
         LastReason = reason;
         LastDelta = points > 0
@@ -155,7 +157,9 @@ public sealed class AffectionService
         return 0;
     }
 
+    // 新观点可以连续出现。语义重复由模型比对前文，同日相同内容仍在本地去重。
     private bool IsCoolingDown(AffectionData.Reward reward, long seconds) =>
+        reward.eventName != nameof(AffectionEvent.DeepExchange) &&
         seconds - reward.utcSeconds < config.positiveCooldownMinutes * 60L;
 
     private static string Normalize(string input)

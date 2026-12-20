@@ -55,8 +55,9 @@ public sealed class MainChatBar : MonoBehaviour
             if (affection != null)
             {
                 heading += "  ·  " + affection.LevelName;
+                heading += $"     {affection.LastReason}";
                 if (affection.LastDelta != 0)
-                    heading += $"     好感度 {affection.LastDelta:+0;-0}";
+                    heading += $"  好感度 {affection.LastDelta:+0;-0}";
             }
             Present(heading, reply);
         });

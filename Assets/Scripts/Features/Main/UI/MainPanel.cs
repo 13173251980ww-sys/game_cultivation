@@ -127,6 +127,13 @@ public sealed class MainPanel : TweenPanel
         if (!PanelGroup.interactable) return;
         switch (controlName)
         {
+            case "AffinityMeter":
+                var affection = AIMgr.Instance.Character?.Affection;
+                if (affection == null) break;
+                Audio.PlaySound("ButtonConfirm", .73f);
+                upperNotice.Show(AffinityMeter.Summary(affection),
+                    Layout.Find("AffinityMeter/Heart").GetComponent<Image>().sprite, 2.8f);
+                break;
             case "SettingsButton":
                 PanelGroup.interactable = false;
                 Audio.PlaySound("ButtonConfirm", .73f);

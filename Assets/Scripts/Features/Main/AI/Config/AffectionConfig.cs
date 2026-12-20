@@ -16,7 +16,7 @@ public class AffectionConfig : ScriptableObject
     [Min(0)] public int dailyGainLimit = 5;
     [Min(1)] public int maxGainPerTurn = 3;
     [Min(1)] public int maxLossPerTurn = 3;
-    [Tooltip("同类正向互动两次加分的最短间隔。设为 0 可关闭冷却。")]
+    [Tooltip("除深入交流外，同类正向互动两次加分的最短间隔。设为 0 可关闭冷却。")]
     [Min(0)] public int positiveCooldownMinutes = 10;
 
     [Header("关系等级阈值")]

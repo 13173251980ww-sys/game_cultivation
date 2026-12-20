@@ -3,7 +3,7 @@
 // 同一组名字用于约束模型返回值和本地校验。分值只能由 AffectionService 决定。
 internal enum AffectionEvent
 {
-    None, Care, Listen, RememberDetails, KeepPromise, Belittle, Insult, IgnoreBoundary
+    None, Care, Listen, RememberDetails, KeepPromise, Belittle, Insult, IgnoreBoundary, DeepExchange
 }
 
 [Serializable]

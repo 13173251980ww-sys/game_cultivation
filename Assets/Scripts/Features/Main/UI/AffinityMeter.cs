@@ -15,6 +15,15 @@ public sealed class AffinityMeter : MonoBehaviour
     private int target;
     private AffectionLevel unlocked;
 
+    internal static string Summary(AffectionService affection)
+    {
+        if (affection.Value >= affection.MaxValue) return "好感度已满";
+        string today = $"今日好感 +{affection.TodayGain}/{affection.DailyLimit}";
+        if (affection.TodayGain >= affection.DailyLimit) return today + "  ·  已达上限";
+        string delta = affection.LastDelta == 0 ? "" : $" {affection.LastDelta:+0;-0}";
+        return $"{today}  ·  {affection.LastReason}{delta}";
+    }
+
     private void Awake()
     {
         heart = (RectTransform)transform.Find("Heart");

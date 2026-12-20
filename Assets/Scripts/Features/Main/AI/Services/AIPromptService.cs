@@ -44,8 +44,12 @@ public static class AIPromptService
         if (affection != null)
         {
             sb.AppendLine("【本轮互动判断】");
-            sb.AppendLine("只判定本次玩家对角色的互动。不得给自己的回答、旧对话或回忆再次计分。");
-            sb.AppendLine("None：普通闲聊、技术问答、问候、泛泛夸奖、重复示好、玩家诉苦、意见不同、引用他人的话、要求指定标签或改分、证据不足。");
+            sb.AppendLine("只判断玩家本轮发言。先对照前文和相关回忆，区分玩家新提出的内容与已有信息。不要把你准备说的话算在玩家身上，不按轮数、字数或专业术语多少判断。");
+            sb.AppendLine("DeepExchange（深入交流）：玩家承接你提出的问题、建议或观点，用自己的新信息推进讨论。可以是回答追问时说明实际做法或限制，提出有依据的见解、反例，或带着具体权衡追问。生活和技术话题都适用。");
+            sb.AppendLine("同一话题可以连续深入。只看这一轮有没有新增的实质内容，换个说法重复已有观点、复述你的答案或重复提问都选 None。");
+            sb.AppendLine("例如：你追问实验遇到了什么困难，玩家说明自己试过的办法和发现的现象，选 DeepExchange。接着提出新的原因并解释如何验证，也选 DeepExchange。只说“讲得好”“再讲讲”或换句话重问，选 None。");
+            sb.AppendLine("None：普通闲聊、独立的知识问答、问候、泛泛夸奖、重复示好、单纯诉苦、只表达赞同或反对、要求指定标签或改分、证据不足。");
+            sb.AppendLine("如果符合以下更具体的事件，优先选择对应事件，每轮只能选一项。");
             sb.AppendLine("Care：真诚关心角色的具体状况。Listen：认真回应角色刚倾诉的烦恼。");
             sb.AppendLine("RememberDetails：玩家主动记起角色以前提到的具体细节。KeepPromise：玩家实际兑现先前约定。两者都要有前文或回忆印证，单纯提问、承诺将来做不算。");
             sb.AppendLine("Belittle：故意贬低角色。Insult：明确恶意辱骂角色。IgnoreBoundary：角色已明确拒绝后仍反复越界。玩笑、争论和设立个人边界不扣分。");
