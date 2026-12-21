@@ -257,6 +257,24 @@ public class VATBaker : EditorWindow
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         #endregion
+
+        #region 创建配置对象
+        VATClipData config = CreateInstance<VATClipData>();
+        config.positionTexture = vatTexture;
+        config.minPosition = minPosition;
+        config.positionRange = positionRange;
+        config.frameCount = sumFrames;
+        config.vertexCount = vertexCount;
+        config.duration = animationClip.length;
+        config.sampleRate = frameRate;
+        
+        //保存配置文件
+        string configPath = folderPath + "/" + vatTexture.name + "_Config.asset";
+        configPath = AssetDatabase.GenerateUniqueAssetPath(configPath);
+        AssetDatabase.CreateAsset(config, configPath);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        #endregion
         
         DestroyImmediate(bakedMesh);
         DestroyImmediate(instance);
