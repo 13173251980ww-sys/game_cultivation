@@ -6,10 +6,10 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/ArtRes/Scenes/OpeningScene.unity
-    guid: 94ea3ba663339cb4fb6341de7029e754
-  - enabled: 1
     path: Assets/ArtRes/Scenes/MainScene.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
+  - enabled: 1
+    path: Assets/ArtRes/Scenes/BattleScene.unity
+    guid: 2d75ffa94a2d4b94ea4c07cd5f360b27
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 8382cca0f2dd4b0408391a58ef0291f3, type: 2}

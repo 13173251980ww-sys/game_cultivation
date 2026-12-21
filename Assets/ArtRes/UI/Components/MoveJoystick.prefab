@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 1264787035756904395}
   - component: {fileID: 352917914646788934}
   - component: {fileID: 4862740549849686535}
+  - component: {fileID: 6598010210830458171}
   m_Layer: 5
   m_Name: MoveJoystick
   m_TagString: Untagged
@@ -151,3 +152,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &6598010210830458171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3536861343615514612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23547a1943ee42b2891780cf08a5523a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  handle: {fileID: 1028574583318519159}
+  outputPath: <Gamepad>/leftStick

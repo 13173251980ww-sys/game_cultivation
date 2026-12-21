@@ -37,7 +37,8 @@ public sealed class LoadingPanel : TweenPanel
         float duration = warmed ? .32f : .57f;
         bool started = false, failed = false;
         BasePanel target = null;
-        while (!failed && (elapsed < duration || target == null))
+        while (!failed && (elapsed < duration || target == null ||
+                           (target is BattlePanel battle && !battle.Ready)))
         {
             elapsed += Mathf.Min(Time.unscaledDeltaTime, .07f);
             float t = Mathf.Clamp01(elapsed / duration);

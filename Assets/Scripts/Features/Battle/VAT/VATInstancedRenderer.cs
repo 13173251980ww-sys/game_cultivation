@@ -35,6 +35,8 @@ namespace Features.Battle.VAT
         [SerializeField] private bool showMatrixGizmos;
 
         private const int BatchSize = 511;
+        public float InnerRadius { get; private set; }
+        public Vector2 HalfExtents { get; private set; }
         private static readonly ProfilerMarker VatMarker = new ProfilerMarker("VAT.SubmitInstances");
         private static readonly int VatFrame = Shader.PropertyToID("_VATFrame");
         private static readonly int VatPhaseParams = Shader.PropertyToID("_VATPhaseParams");
@@ -61,6 +63,17 @@ namespace Features.Battle.VAT
             _layout = (count, columns, centerVacancies, spacing, rowSpacing, blockGap);
             _matrices = BattleFormation.CreateMatrices(count, columns, centerVacancies,
                 spacing, rowSpacing, blockGap);
+
+            // 仅在重排时计算，移动边界与全景镜头共用实际站位。
+            float nearestSquared = float.PositiveInfinity;
+            HalfExtents = Vector2.zero;
+            foreach (var matrix in _matrices)
+            {
+                var offset = new Vector2(Mathf.Abs(matrix.m03), Mathf.Abs(matrix.m23));
+                nearestSquared = Mathf.Min(nearestSquared, offset.sqrMagnitude);
+                HalfExtents = Vector2.Max(HalfExtents, offset);
+            }
+            InnerRadius = Mathf.Sqrt(nearestSquared);
         }
 
         private void InitVatMaterial()

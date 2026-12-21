@@ -144,11 +144,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4401995871250784426, guid: 3876975f84032ab42a0a7d438f736cc1, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.05
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 4401995871250784426, guid: 3876975f84032ab42a0a7d438f736cc1, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.05
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 4401995871250784426, guid: 3876975f84032ab42a0a7d438f736cc1, type: 3}
       propertyPath: m_LocalRotation.w
@@ -202,6 +202,7 @@ GameObject:
   - component: {fileID: 1908268624}
   - component: {fileID: 1908268623}
   - component: {fileID: 1908268622}
+  - component: {fileID: 1908268625}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -268,6 +269,24 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &1908268625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908268621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df643ab0b61940859a248fc7ddbbfc2e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  target: {fileID: 1980113586}
+  aimRing: {fileID: 1960005047}
+  formation: {fileID: 2081360472}
+  closeSize: 22
+  response: 9
+  startInOverview: 0
 --- !u!4 &1908268624
 Transform:
   m_ObjectHideFlags: 0
@@ -277,7 +296,7 @@ Transform:
   m_GameObject: {fileID: 1908268621}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40673664, y: 0, z: 0, w: 0.9135455}
-  m_LocalPosition: {x: 0, y: 124.9, z: -112.46}
+  m_LocalPosition: {x: 0, y: 193.21765, z: -173.97395}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -617,6 +636,12 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   animator: {fileID: 1674962094}
+  moveAction: {fileID: 8715414421918337430, guid: f56f658b9c5f4f76bfb69633a0b52dcd, type: 3}
+  moveSpeed: 5
+  turnSpeed: 720
+  clearance: 3.5
+  formation: {fileID: 2081360472}
+  view: {fileID: 1908268624}
 --- !u!4 &1980113586
 Transform:
   m_ObjectHideFlags: 0
