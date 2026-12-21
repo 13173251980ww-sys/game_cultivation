@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -37,19 +36,27 @@ public sealed class BattlePanel : BasePanel
             EventSystem.current.sendNavigationEvents = false;
         }
         if (standalone) Ready = true;
-        else StartCoroutine(EnterBattle());
+        else EnterBattle();
     }
 
-    private IEnumerator EnterBattle()
+    private void EnterBattle()
     {
         PanelGroup.interactable = false;
         PanelGroup.blocksRaycasts = false;
         mainCamera = Camera.main ? Camera.main.gameObject : null;
         mainSun = RenderSettings.sun && RenderSettings.sun.enabled ? RenderSettings.sun : null;
+
+        // 加载期间保留主相机，在战斗场景激活的同一帧交接。
+        SceneManager.sceneLoaded += OnBattleLoaded;
+        SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Additive);
+    }
+
+    private void OnBattleLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != SceneName || mode != LoadSceneMode.Additive) return;
+        SceneManager.sceneLoaded -= OnBattleLoaded;
         if (mainCamera) mainCamera.SetActive(false);
         if (mainSun) mainSun.enabled = false;
-
-        yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Additive);
         Ready = true;
         PanelGroup.interactable = true;
         PanelGroup.blocksRaycasts = true;
@@ -58,10 +65,10 @@ public sealed class BattlePanel : BasePanel
     protected override void ClickButton(string controlName)
     {
         if (controlName == "ExitButton" && Ready)
-            StartCoroutine(ExitBattle());
+            ExitBattle();
     }
 
-    private IEnumerator ExitBattle()
+    private void ExitBattle()
     {
         Ready = false;
         PanelGroup.interactable = false;
@@ -70,10 +77,18 @@ public sealed class BattlePanel : BasePanel
         {
             Instantiate(Resources.Load<OpeningPanel>("UI/OpeningPanel"));
             UIMgr.Instance.HidePanel<BattlePanel>();
-            yield break;
+            return;
         }
 
-        yield return SceneManager.UnloadSceneAsync(SceneName);
+        // 战斗相机随场景卸载，立即恢复主相机，避免等到下一帧。
+        SceneManager.sceneUnloaded += OnBattleUnloaded;
+        SceneManager.UnloadSceneAsync(SceneName);
+    }
+
+    private void OnBattleUnloaded(Scene scene)
+    {
+        if (scene.name != SceneName) return;
+        SceneManager.sceneUnloaded -= OnBattleUnloaded;
         if (mainCamera) mainCamera.SetActive(true);
         if (mainSun) mainSun.enabled = true;
         UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom);
@@ -82,6 +97,8 @@ public sealed class BattlePanel : BasePanel
 
     private void OnDisable()
     {
+        SceneManager.sceneLoaded -= OnBattleLoaded;
+        SceneManager.sceneUnloaded -= OnBattleUnloaded;
         if (EventSystem.current) EventSystem.current.sendNavigationEvents = navigation;
     }
 }

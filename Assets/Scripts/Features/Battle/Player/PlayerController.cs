@@ -14,7 +14,7 @@ namespace Features.Battle.Player
         [SerializeField, Min(0f)] private float clearance = 3.5f;
         [SerializeField] private VATInstancedRenderer formation;
         [SerializeField] private Transform view;
-
+        
         private const float MoveDeadZone = 0.1f;
         private PlayerStateMachine stateMachine;
         private InputAction move;
