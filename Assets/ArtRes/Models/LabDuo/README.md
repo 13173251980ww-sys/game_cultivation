@@ -14,7 +14,9 @@
 
 ## 万人同屏测试
 
-打开 [BattleScene](../../Scenes/BattleScene.unity)，运行时选择 `VATInstancedRenderer`。默认使用冈部战斗版 Field 网格及配套的 VAT 位置和法线纹理。100 × 100 阵列每批最多绘制 511 个实例，共提交 20 批。将 Render Mode 切换为 Empty 可停止角色绘制，保留相机和地台用于性能对照。
+打开 [BattleScene](../../Scenes/BattleScene.unity)，运行时选择 `VATInstancedRenderer`。默认使用冈部战斗版 Field 网格及配套的 VAT 位置和法线纹理，每批最多绘制 511 个实例，共提交 20 批。将 Render Mode 切换为 Empty 可停止角色绘制，保留相机和地台用于性能对照。
+
+[BattleFormation](../../../Scripts/Features/Battle/Formation/BattleFormation.cs) 在世界原点周围生成 92 列 × 110 行站位，空出离中心最近的 120 个位置，剩余 10,000 人面向阵心。`Count` 决定最终人数，`Center Vacancies` 调整中心空地，`Spacing` 和 `Row Spacing` 分别控制列距和行距，`Block Gap` 控制每十行、十列之间的附加间隔。
 
 ## 编辑源文件
 

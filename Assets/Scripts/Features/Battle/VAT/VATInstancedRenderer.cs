@@ -1,3 +1,4 @@
+using Features.Battle.Formation;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,8 +21,15 @@ namespace Features.Battle.VAT
 
         [Header("角色阵列")]
         [SerializeField, Min(1)] private int count = 10000;
-        [SerializeField, Min(1)] private int columns = 100;
+        [SerializeField, Min(1)] private int columns = 92;
+        [Tooltip("额外生成并移除的中心站位数，不扣减实际绘制人数。")]
+        [SerializeField, Min(0)] private int centerVacancies = 120;
+        [Tooltip("同一行内的列间距（X 轴）。")]
         [SerializeField, Min(0.01f)] private float spacing = 2f;
+        [Tooltip("行间距（Z 轴），用于补偿俯视角造成的纵向压缩。")]
+        [SerializeField, Min(0.01f)] private float rowSpacing = 2.5f;
+        [Tooltip("每十行、十列之间额外留出的间隔。")]
+        [SerializeField, Min(0f)] private float blockGap = 0.75f;
         [Tooltip("0 表示同步播放，1 表示在整个动画周期内错开起始时间。")]
         [SerializeField, Range(0f, 1f)] private float phaseSpread = 1f;
         [SerializeField] private bool showMatrixGizmos;
@@ -33,7 +41,7 @@ namespace Features.Battle.VAT
         [System.NonSerialized] private Matrix4x4[] _matrices;
         [System.NonSerialized] private Material _vatMaterial;
         [System.NonSerialized] private MaterialPropertyBlock _vatProperties;
-        [System.NonSerialized] private (int count, int columns, float spacing) _layout;
+        [System.NonSerialized] private (int, int, int, float, float, float) _layout;
 
         // 脚本重载后重建阵列，材质和属性块在首次绘制时初始化。
         private void OnEnable()
@@ -50,27 +58,9 @@ namespace Features.Battle.VAT
 
         private void InitMatrices()
         {
-            _layout = (count, columns, spacing);
-            _matrices = new Matrix4x4[count];
-            int rows = Mathf.CeilToInt((float)count / columns);
-            float offsetZ = (rows - 1) * spacing * 0.5f;
-
-            for (int i = 0; i < count; i++)
-            {
-                int row = i / columns;
-                int column = i % columns;
-
-                // 按这一行的实际人数居中，最后一行不足整行时也保持左右对称。
-                int rowCount = Mathf.Min(columns, count - row * columns);
-                float offsetX = (rowCount - 1) * spacing * 0.5f;
-                Vector3 position = new Vector3(
-                    column * spacing - offsetX,
-                    0f,
-                    row * spacing - offsetZ
-                );
-
-                _matrices[i] = Matrix4x4.TRS(position, Quaternion.identity, Vector3.one);
-            }
+            _layout = (count, columns, centerVacancies, spacing, rowSpacing, blockGap);
+            _matrices = BattleFormation.CreateMatrices(count, columns, centerVacancies,
+                spacing, rowSpacing, blockGap);
         }
 
         private void InitVatMaterial()
@@ -132,7 +122,7 @@ namespace Features.Battle.VAT
         {
             if (renderMode == RenderMode.Empty) return;
 
-            if (_matrices == null || _layout != (count, columns, spacing))
+            if (_matrices == null || _layout != (count, columns, centerVacancies, spacing, rowSpacing, blockGap))
                 InitMatrices();
 
             if (!_vatMaterial) InitVatMaterial();
