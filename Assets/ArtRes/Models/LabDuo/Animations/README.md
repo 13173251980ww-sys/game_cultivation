@@ -17,6 +17,6 @@
 
 - [Kurisu.controller](Kurisu.controller) 使用 Moving 布尔值和 FanAttack 触发器。只配一个攻击状态。在该状态约 0.10 秒时保存 Torso/Sprayer/Muzzle 的位置与局部 +Z 朝向。把朝向投影到 XZ 后再计算扇角。根节点正面和枪口方向存在夹角。
 - [Okabe.controller](Okabe.controller) 使用 Hit、Defeat 两个触发器。致命一击只触发 Defeat。回收时清除两个触发器，并在复用时从 Idle 重新播放。手机挂点为 Torso/PhoneArm/Handset。
-- 冈部双腿和根节点始终固定。没有追击、走跑、击飞或后退动作。近景角色可随机错开 Idle 播放进度。万人远景使用 [实例材质](../../../Effects/LabDuo/README.md) 的简化动作。
+- 冈部双腿和根节点始终固定。没有追击、走跑、击飞或后退动作。近景角色可随机错开 Idle 播放进度。万人同屏测试使用烘焙后的 OkabeIdle 顶点动画，按实例错开播放进度。
 - 当前 Animator 为单层，攻击时优先播放完整开火姿势，结束后恢复移动循环。移动中开火时仍可由控制器移动根节点。正式项目如果要求连续迈步，可在上半身单独叠加攻击动画。
 - 动画没有绑定依赖业务脚本的事件。发射、扣血、音效、对象回收由战斗系统按上述时点驱动。

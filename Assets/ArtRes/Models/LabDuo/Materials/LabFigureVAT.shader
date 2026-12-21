@@ -41,6 +41,7 @@ Shader "Battle/Lab Figure VAT"
             float _VATFrame;
             float _VATFrameCount;
             float _VATVertexCount;
+            float4 _VATPhaseParams; // x: batch start index, y: phase spread in cycles
 
             struct Input
             {
@@ -72,14 +73,25 @@ Shader "Battle/Lab Figure VAT"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
                 float vatU = (v.vertexID + 0.5) / _VATVertexCount;
-                float frame0 = floor(_VATFrame);
+                float frame = _VATFrame;
+                #if defined(UNITY_INSTANCING_ENABLED)
+                // Stable per-instance phase, independent of vertex and world position.
+                uint id = (uint)_VATPhaseParams.x + unity_InstanceID;
+                uint hash = id * 0x9E3779B9u;
+                hash = (hash ^ (hash >> 16)) * 0x85EBCA6Bu;
+                float phase = (hash >> 8) * (1.0 / 16777216.0);
+                frame += phase * _VATPhaseParams.y * _VATFrameCount;
+                if (frame >= _VATFrameCount) frame -= _VATFrameCount;
+                #endif
+
+                float frame0 = floor(frame);
                 float frame1 = frame0 + 1.0;
                 if (frame1 >= _VATFrameCount)
                 {
                     frame1 = 0.0;
                 }
 
-                float blend = frac(_VATFrame);
+                float blend = frac(frame);
                 float vatV0 = (frame0 + 0.5) / _VATFrameCount;
                 float vatV1 = (frame1 + 0.5) / _VATFrameCount;
 

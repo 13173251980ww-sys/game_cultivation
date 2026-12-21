@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | 近中景角色 | [MakiseKurisu_Battle](Battle/MakiseKurisu_Battle.prefab)、[OkabeRintaro_Battle](Battle/OkabeRintaro_Battle.prefab) | 新增的战斗版已有两档蒙皮网格和 Animator。根目录两套原始预制体仍为静态版。 |
 | 角色动画 | [6 个动作和 2 个控制器](Animations/README.md) | 红莉栖待机、移动、扇形普攻。冈部待机、受击、击破。 |
-| 远景 | [OkabeRintaro_Billboard](Battle/OkabeRintaro_Billboard.prefab)、[LabTargetCrowd](../../Effects/LabDuo/LabTargetCrowd.mat) | 沿用现有 16 朝向 × 4 俯角图集，按实例传入呼吸相位、后仰、闪色、消散参数。 |
-| 特效和地台 | [6 个预制体、8 个材质、5 个 Shader 和配套动画](../../Effects/LabDuo/README.md) | 枪口、扇面、命中、击破各是一段独立演出，另有持续显示的瞄准环和实验室地台。 |
+| 万人同屏 | [BattleScene](../../Scenes/BattleScene.unity)、[VATInstancedRenderer](../../../Scripts/Features/Battle/VAT/VATInstancedRenderer.cs) | 使用冈部的 Field 网格、VAT 和 GPU Instancing。 |
+| 特效和地台 | [6 个预制体、7 个材质、4 个 Shader 和配套动画](../../Effects/LabDuo/) | 枪口、扇面、命中、击破各是一段独立演出，另有持续显示的瞄准环和实验室地台。 |
 | 战斗 UI | [4 个组件和 6 张精灵](../../UI/Components/Battle/README.md) | 复用计时器、退出、摇杆、攻击。补波次与击破数量、冷却、名字血条、飘字和结算。 |
 | 声音 | [4 个单次音效和 1 首循环配乐](../../Audio/LabBattle.md) | 一次发射播放一次枪声，密集命中按时间和方向合并，以免盖过普攻节奏。 |
 
@@ -33,11 +33,11 @@
 1. 在 [BattlePanel](../../UI/Panels/BattlePanel.prefab) 显示时创建战斗场地和正交相机。当前 [LoadingPanel](../../../Scripts/Features/Main/LoadingPanel.cs) 通过 UIMgr 打开界面，[BattlePanel.cs](../../../Scripts/Features/Battle/BattlePanel.cs) 只处理退出，并没有自动载入 BattleScene 或驱动这些新资源。
 2. 先放一个战斗版红莉栖、一个战斗版冈部和 LabPlatform，验证枪口、角度、受击与消散。用脚底中心判定平面距离，统一使用发射时保存的方向。角色旋转不会让已经打出的扇面一起转。
 3. 接入摇杆拖动和攻击按住连发。根据移动设置 Moving，按一次普攻触发 FanAttack。处理目标时，只在生命值由正数变为零的那次增加击破数。伤害结算、击破计数和表现分别控制，避免特效触发重复扣血。
-4. 批量绘制远景冈部，近处才用蒙皮版。每批最多 1,023 人，10,000 人对应 10 次实例化提交、20,000 个角色三角面。另算主角、地台、特效和 UI。静态站位只建立一次，可按格筛选扇区或按每次出手计算命中时刻。
+4. 批量绘制冈部时，每批最多 511 人，10,000 人对应 20 次实例化提交、5,080 万个角色三角面。另算主角、地台、特效和 UI。
 5. 场地预制体可直接引用美术资产。若沿用项目的动态加载入口，给实际加载的根资源设置 Addressables 地址。退出时解除相机指令、回收特效、停止音乐、释放资源。
 
 ## 验证范围
 
-视频采用 Blender 源部件、项目图集和原 BattlePanel 控件离线渲染，1080 × 1920，60 帧/秒，含立体声音轨。Unity 截图来自独立的 2022.3.62f3c1 内置管线测试工程，使用交付的预制体和面板副本。已检查两位角色的动画状态切换、近中景动作采样、冈部脚底固定、击破消散、四种一次性特效、字体与精灵引用、音频导入，以及一万张远景角色卡片的实际绘制。未对目标手机性能做承诺。
+历史预览视频使用 Blender 源部件、当时的图集和原 BattlePanel 控件离线渲染，1080 × 1920，60 帧/秒，含立体声音轨。Unity 截图来自独立的 2022.3.62f3c1 内置管线测试工程，使用交付的预制体和面板副本。已检查两位角色的动画状态切换、近中景动作采样、冈部脚底固定、击破消散、四种一次性特效、字体与精灵引用、音频导入，以及当时的万人布局。未对目标手机性能做承诺。
 
-本次交付只新增美术资源与说明。原 BattlePanel、战斗逻辑、场景及 Addressables 配置保留原状。视频里的计时、输入操作、战斗判定与镜头切换属于预览演示。
+视频里的计时、输入操作、战斗判定与镜头切换属于预览演示。
