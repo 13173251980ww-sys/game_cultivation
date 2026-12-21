@@ -8,6 +8,8 @@ Shader "Battle/Lab Figure VAT"
         [MainColor] _Color ("Tint", Color) = (1, 1, 1, 1)
 
         _VATPositionTex ("VAT Position", 2D) = "black" {}
+        _VATNormalTex ("VAT Object Normals", 2D) = "gray" {}
+        [ToggleUI] _VATUseNormals ("Use VAT Normals", Float) = 0
         _VATMinPosition ("VAT Min Position", Vector) = (0, 0, 0, 0)
         _VATPositionRange ("VAT Position Range", Vector) = (1, 1, 1, 0)
         _VATFrame ("VAT Frame", Float) = 0
@@ -32,6 +34,8 @@ Shader "Battle/Lab Figure VAT"
             half _Hit, _Dissolve;
 
             sampler2D _VATPositionTex;
+            sampler2D _VATNormalTex;
+            float _VATUseNormals;
             float3 _VATMinPosition;
             float3 _VATPositionRange;
             float _VATFrame;
@@ -68,12 +72,37 @@ Shader "Battle/Lab Figure VAT"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
                 float vatU = (v.vertexID + 0.5) / _VATVertexCount;
-                float vatV = (_VATFrame + 0.5) / _VATFrameCount;
-                float3 encodedPosition = tex2Dlod(
-                    _VATPositionTex,
-                    float4(vatU, vatV, 0, 0)
-                ).rgb;
+                float frame0 = floor(_VATFrame);
+                float frame1 = frame0 + 1.0;
+                if (frame1 >= _VATFrameCount)
+                {
+                    frame1 = 0.0;
+                }
+
+                float blend = frac(_VATFrame);
+                float vatV0 = (frame0 + 0.5) / _VATFrameCount;
+                float vatV1 = (frame1 + 0.5) / _VATFrameCount;
+
+                float4 uv0 = float4(vatU, vatV0, 0, 0);
+                float4 uv1 = float4(vatU, vatV1, 0, 0);
+                float3 encodedPosition0 = tex2Dlod(_VATPositionTex, uv0).rgb;
+                float3 encodedPosition1 = tex2Dlod(_VATPositionTex, uv1).rgb;
+
+                float3 encodedPosition = lerp(
+                    encodedPosition0,
+                    encodedPosition1,
+                    blend
+                );
                 v.vertex.xyz = encodedPosition * _VATPositionRange + _VATMinPosition;
+
+                if (_VATUseNormals > 0.5)
+                {
+                    // Use the same vertex, frame pair and loop boundary as position.
+                    float3 n0 = tex2Dlod(_VATNormalTex, uv0).rgb * 2.0 - 1.0;
+                    float3 n1 = tex2Dlod(_VATNormalTex, uv1).rgb * 2.0 - 1.0;
+                    float3 n = lerp(n0, n1, blend);
+                    v.normal = dot(n, n) > 1e-8 ? normalize(n) : n0;
+                }
 
                 o.position = UnityObjectToClipPos(v.vertex);
                 o.pos = v.vertex.xyz;

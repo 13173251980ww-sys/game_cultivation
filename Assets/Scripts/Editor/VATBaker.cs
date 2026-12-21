@@ -42,19 +42,34 @@ public class VATBaker : EditorWindow
         #region 检验是否非法
         if (prefab == null || animationClip == null)
         {
-            Debug.LogError("预制体或动画剪辑未空");
+            Debug.LogError("预制体或动画剪辑为空");
             return;
         }
         
-        if (frameRate <= 0)
+        if (frameRate <= 0 || animationClip.length <= 0)
         {
-            Debug.LogError("采样率必须大于0");
+            Debug.LogError("采样率和动画时长必须大于0");
             return;
         }
         #endregion
 
+        GameObject instance = Instantiate(prefab);
+        instance.hideFlags = HideFlags.HideAndDontSave;
+        Mesh bakedMesh = new Mesh { name = "VAT Temporary Mesh" };
+        try
+        {
+            BakeClip(instance, bakedMesh);
+        }
+        finally
+        {
+            DestroyImmediate(bakedMesh);
+            DestroyImmediate(instance);
+        }
+    }
+
+    private void BakeClip(GameObject instance, Mesh bakedMesh)
+    {
         #region 获取网格
-        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         SkinnedMeshRenderer fieldRenderer = null;
         SkinnedMeshRenderer[] renderers = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
         foreach (SkinnedMeshRenderer renderer in renderers)
@@ -65,10 +80,9 @@ public class VATBaker : EditorWindow
             }
         }
         
-        if (fieldRenderer == null)
+        if (fieldRenderer == null || fieldRenderer.sharedMesh == null)
         {
             Debug.LogError("没有找到 Field 网格");
-            DestroyImmediate(instance);
             return;
         }
         #endregion
@@ -84,14 +98,13 @@ public class VATBaker : EditorWindow
         if (animator == null)
         {
             Debug.LogError("预制体中没有找到 Animator");
-            DestroyImmediate(instance);
             return;
         }
         animator.enabled = false;
         
-        Mesh bakedMesh = new Mesh();
-        bakedMesh.name = "VAT Temporary Mesh";
+        int vertexCount = fieldRenderer.sharedMesh.vertexCount;
         Vector3[][] frameVertices = new Vector3[sumFrames][];//所有帧的顶点容器
+        Color[] normalPixels = new Color[vertexCount * sumFrames];
         
         for (int frame = 0; frame < sumFrames; frame++)
         {
@@ -104,9 +117,31 @@ public class VATBaker : EditorWindow
 
             fieldRenderer.BakeMesh(bakedMesh);
 
-            Vector3[] vertices = bakedMesh.vertices;
+            Vector3[] normals = bakedMesh.normals;
+            if (bakedMesh.vertexCount != vertexCount || normals.Length != vertexCount)
+            {
+                Debug.LogError($"第{frame}帧的顶点或法线数量与 Field 网格不一致");
+                return;
+            }
+            frameVertices[frame] = bakedMesh.vertices;
 
-            frameVertices[frame] = vertices;
+            // 法线和位置共用同一行、同一列。单位法线各分量从 [-1,1] 映射到 [0,1]。
+            for (int vertex = 0; vertex < vertexCount; vertex++)
+            {
+                Vector3 n = normals[vertex].normalized;
+                if (n == Vector3.zero)
+                {
+                    Debug.LogError($"第{frame}帧的顶点{vertex}缺少有效法线");
+                    return;
+                }
+
+                normalPixels[frame * vertexCount + vertex] = new Color(
+                    n.x * 0.5f + 0.5f,
+                    n.y * 0.5f + 0.5f,
+                    n.z * 0.5f + 0.5f,
+                    1f
+                );
+            }
         }
         #endregion
 
@@ -176,20 +211,6 @@ public class VATBaker : EditorWindow
 
         #region 将顶点信息作为像素颜色写到纹理中
         int frameCount = normalizedVertices.Length;
-        int vertexCount = normalizedVertices[0].Length;
-        //创建 VAT 纹理
-        Texture2D vatTexture =
-            new Texture2D(
-                vertexCount,
-                frameCount,
-                TextureFormat.RGBAHalf,
-                false,
-                true
-            );
-        
-        vatTexture.wrapMode = TextureWrapMode.Clamp;
-        vatTexture.filterMode = FilterMode.Point;
-        vatTexture.anisoLevel = 0;
         
         //创建像素数组
         Color[] pixels = new Color[vertexCount * frameCount];
@@ -199,16 +220,6 @@ public class VATBaker : EditorWindow
         {
             Vector3[] vertices =
                 normalizedVertices[frame];
-
-            if (vertices.Length != vertexCount)
-            {
-                Debug.LogError(
-                    $"第{frame}帧的顶点数量不一致"
-                );
-
-                DestroyImmediate(vatTexture);
-                return;
-            }
 
             for (int vertex = 0; vertex < vertexCount; vertex++)
             {
@@ -228,11 +239,6 @@ public class VATBaker : EditorWindow
             }
         }
         
-        vatTexture.SetPixels(pixels);
-        vatTexture.Apply(false, false);
-        
-        vatTexture.name = prefab.name + "_" + animationClip.name + "_VAT";
-        
         string folderPath =
             "Assets/ArtRes/Models/LabDuo/VAT";
 
@@ -244,23 +250,15 @@ public class VATBaker : EditorWindow
             );
         }
         
-        string assetPath =
-            folderPath + "/" + vatTexture.name + ".asset";
-
-        assetPath = AssetDatabase.GenerateUniqueAssetPath(assetPath);
-        
-        AssetDatabase.CreateAsset(
-            vatTexture,
-            assetPath
-        );
-
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
+        string basePath = folderPath + "/" + prefab.name + "_" + animationClip.name + "_VAT";
+        Texture2D vatTexture = SaveTexture(basePath + ".asset", vertexCount, frameCount, pixels);
+        Texture2D normalTexture = SaveTexture(basePath + "_Normal.asset", vertexCount, frameCount, normalPixels);
         #endregion
 
         #region 创建配置对象
         VATClipData config = CreateInstance<VATClipData>();
         config.positionTexture = vatTexture;
+        config.normalTexture = normalTexture;
         config.minPosition = minPosition;
         config.positionRange = positionRange;
         config.frameCount = sumFrames;
@@ -269,14 +267,23 @@ public class VATBaker : EditorWindow
         config.sampleRate = frameRate;
         
         //保存配置文件
-        string configPath = folderPath + "/" + vatTexture.name + "_Config.asset";
-        configPath = AssetDatabase.GenerateUniqueAssetPath(configPath);
+        string configPath = AssetDatabase.GenerateUniqueAssetPath(basePath + "_Config.asset");
         AssetDatabase.CreateAsset(config, configPath);
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
+        Debug.Log($"VAT 位置和法线已烘焙，尺寸 {vertexCount} × {frameCount}，配置 {configPath}", config);
         #endregion
-        
-        DestroyImmediate(bakedMesh);
-        DestroyImmediate(instance);
+    }
+
+    private static Texture2D SaveTexture(string path, int width, int height, Color[] pixels)
+    {
+        var texture = new Texture2D(width, height, TextureFormat.RGBAHalf, false, true)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Point,
+            anisoLevel = 0
+        };
+        texture.SetPixels(pixels);
+        texture.Apply(false, false);
+        AssetDatabase.CreateAsset(texture, AssetDatabase.GenerateUniqueAssetPath(path));
+        return texture;
     }
 }

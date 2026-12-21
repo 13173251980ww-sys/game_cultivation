@@ -148,6 +148,21 @@ namespace Features.Battle.VAT
                 vatData.positionTexture
             );
 
+            // 旧配置没有法线贴图时，继续使用 Field 网格的原始法线。
+            Texture2D normals = vatData.normalTexture;
+            bool useNormalVAT = normals != null &&
+                                normals.width == vatData.vertexCount &&
+                                normals.height == vatData.frameCount;
+            if (useNormalVAT)
+            {
+                _vatMaterial.SetTexture("_VATNormalTex", normals);
+            }
+            else if (normals != null)
+            {
+                Debug.LogWarning("VAT 法线纹理尺寸与配置不符，已使用原始网格法线。", this);
+            }
+            _vatMaterial.SetFloat("_VATUseNormals", useNormalVAT ? 1f : 0f);
+
             _vatMaterial.SetVector(
                 "_VATMinPosition",
                 vatData.minPosition
@@ -173,6 +188,12 @@ namespace Features.Battle.VAT
                 vatData.vertexCount
             );
 
+            Animator animator = _instance.GetComponentInChildren<Animator>();
+            if (animator != null)
+            {
+                animator.enabled = false;
+            }
+
             foreach (SkinnedMeshRenderer renderer in renderers)
             {
                 renderer.enabled = false;
@@ -183,7 +204,7 @@ namespace Features.Battle.VAT
 
             _meshRenderer.enabled = true;
 
-            Debug.Log("VAT材质已设置，当前显示第0帧", this);
+            Debug.Log(useNormalVAT ? "VAT 播放：位置和法线" : "VAT 播放：位置和静态法线", this);
         }
 
         private void Update()
@@ -199,7 +220,7 @@ namespace Features.Battle.VAT
             }
 
             float frame =
-                Mathf.Floor(Time.time * vatData.sampleRate);
+                Time.time * vatData.sampleRate;
 
             frame =
                 Mathf.Repeat(frame, vatData.frameCount);

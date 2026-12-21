@@ -7,6 +7,7 @@ using UnityEngine;
 public class VATClipData : ScriptableObject
 {
     public Texture2D positionTexture;
+    public Texture2D normalTexture;
     
     public Vector3 minPosition;
     public Vector3 positionRange;
