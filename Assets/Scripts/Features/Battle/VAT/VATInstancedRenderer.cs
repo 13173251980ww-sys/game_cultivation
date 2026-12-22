@@ -8,31 +8,39 @@ namespace Features.Battle.VAT
     public class VATInstancedRenderer : MonoBehaviour
     {
         // 保留现有场景中 Empty 的序列化值。
-        private enum RenderMode { VAT = 0, Empty = 2 }
+        private enum RenderMode
+        {
+            VAT = 0,
+            Empty = 2
+        }
 
-        [Tooltip("运行时切换同一阵列的绘制方式。Empty 保留场景，仅停止绘制角色。")]
-        [SerializeField] private RenderMode renderMode;
+        [Tooltip("运行时切换同一阵列的绘制方式。Empty 保留场景，仅停止绘制角色。")] [SerializeField]
+        private RenderMode renderMode;
 
-        [Header("VAT")]
-        [SerializeField] private Mesh mesh;
+        [Header("VAT")] [SerializeField] private Mesh mesh;
         [SerializeField] private Material sourceMaterial;
         [SerializeField] private Shader vatShader;
         [SerializeField] private VATClipData vatData;
 
-        [Header("角色阵列")]
-        [SerializeField, Min(1)] private int count = 10000;
+        [Header("角色阵列")] [SerializeField, Min(1)]
+        private int count = 10000;
+
         [SerializeField, Min(1)] private int columns = 92;
-        [Tooltip("额外生成并移除的中心站位数，不扣减实际绘制人数。")]
-        [SerializeField, Min(0)] private int centerVacancies = 120;
-        [Tooltip("同一行内的列间距（X 轴）。")]
-        [SerializeField, Min(0.01f)] private float spacing = 2f;
-        [Tooltip("行间距（Z 轴），用于补偿俯视角造成的纵向压缩。")]
-        [SerializeField, Min(0.01f)] private float rowSpacing = 2.5f;
-        [Tooltip("每十行、十列之间额外留出的间隔。")]
-        [SerializeField, Min(0f)] private float blockGap = 0.75f;
-        [Tooltip("0 表示同步播放，1 表示在整个动画周期内错开起始时间。")]
-        [SerializeField, Range(0f, 1f)] private float phaseSpread = 1f;
-        [SerializeField] private bool showMatrixGizmos;
+
+        [Tooltip("额外生成并移除的中心站位数，不扣减实际绘制人数。")] [SerializeField, Min(0)]
+        private int centerVacancies = 120;
+
+        [Tooltip("同一行内的列间距（X 轴）。")] [SerializeField, Min(0.01f)]
+        private float spacing = 2f;
+
+        [Tooltip("行间距（Z 轴），用于补偿俯视角造成的纵向压缩。")] [SerializeField, Min(0.01f)]
+        private float rowSpacing = 2.5f;
+
+        [Tooltip("每十行、十列之间额外留出的间隔。")] [SerializeField, Min(0f)]
+        private float blockGap = 0.75f;
+
+        [Tooltip("0 表示同步播放，1 表示在整个动画周期内错开起始时间。")] [SerializeField, Range(0f, 1f)]
+        private float phaseSpread = 1f;
 
         private const int BatchSize = 511;
         public float InnerRadius { get; private set; }
@@ -45,6 +53,13 @@ namespace Features.Battle.VAT
         [System.NonSerialized] private MaterialPropertyBlock _vatProperties;
         [System.NonSerialized] private (int, int, int, float, float, float) _layout;
 
+        public int InstanceCount => _matrices?.Length ?? 0;
+
+        public Vector3 GetInstancePosition(int index)
+        {
+            return _matrices[index].GetColumn(3);
+        }
+        
         // 脚本重载后重建阵列，材质和属性块在首次绘制时初始化。
         private void OnEnable()
         {
@@ -73,6 +88,7 @@ namespace Features.Battle.VAT
                 nearestSquared = Mathf.Min(nearestSquared, offset.sqrMagnitude);
                 HalfExtents = Vector2.Max(HalfExtents, offset);
             }
+
             InnerRadius = Mathf.Sqrt(nearestSquared);
         }
 
@@ -179,20 +195,6 @@ namespace Features.Battle.VAT
             _matrices = null;
             if (_vatMaterial) Destroy(_vatMaterial);
             _vatMaterial = null;
-        }
-
-        private void OnDrawGizmos()
-        {
-            if (!showMatrixGizmos || renderMode == RenderMode.Empty || _matrices == null || !isActiveAndEnabled) return;
-
-            Color previousColor = Gizmos.color;
-            Gizmos.color = Color.green;
-            foreach (Matrix4x4 matrix in _matrices)
-            {
-                Vector3 position = matrix.GetColumn(3);
-                Gizmos.DrawWireSphere(position, 0.3f);
-            }
-            Gizmos.color = previousColor;
         }
     }
 }
