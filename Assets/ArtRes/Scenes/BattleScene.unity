@@ -672,7 +672,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mesh: {fileID: 4300000, guid: face4d820a981dd449e534a7c65e48dd, type: 2}
-  sourceMaterial: {fileID: 2100000, guid: cc41940d29836e740bb0d6dea678648c, type: 2}
+  sourceMaterial: {fileID: 2100000, guid: aeec6942fab64177924532481826dc4e, type: 2}
   vatShader: {fileID: 4800000, guid: 3d0e7ae4b6e83cd439ee3296f2cede8a, type: 3}
   vatData: {fileID: 11400000, guid: 24b5dbcdbd5e6ce4abe647d63fe779e0, type: 2}
   hitData: {fileID: 11400000, guid: 36aa9d1df633d4242ac28e32b681036f, type: 2}
