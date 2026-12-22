@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 单个对象池的数据。
-/// 使用栈保存同一名称的可复用对象。
+/// 闲置对象按栈复用，活跃对象按获取顺序排列。
 /// </summary>
 public class PoolData
 {
@@ -14,7 +14,9 @@ public class PoolData
     private GameObject _rootObj;
     
     // 保存已经归还、等待复用的对象
-    private Stack<GameObject> _dataStack = new Stack<GameObject>();
+    private readonly Stack<GameObject> _dataStack = new();
+    private readonly LinkedList<GameObject> _activeList = new();
+    private readonly int _maxCount = 100;
     
     public PoolData(string name)
     {
@@ -24,26 +26,65 @@ public class PoolData
     /// <summary>
     /// 将对象压入栈，并挂载到该类对象的父节点下。
     /// </summary>
-    public void Push(GameObject obj,GameObject _poolObj)
+    public void Push(GameObject obj, GameObject poolObj)
     {
+        // 先移出活跃链表，避免重复归还或 OnDisable 再次触发归还。
+        if (!_activeList.Remove(obj)) return;
+
+        Deactivate(obj);
         // 首次归还此类对象时，创建对应的分类节点
         if (_rootObj == null)
         {
             _rootObj = new GameObject(Name);
-            _rootObj.transform.SetParent(_poolObj.transform);
+            _rootObj.transform.SetParent(poolObj.transform);
         }
-        
-        _dataStack.Push(obj);
+
         obj.transform.SetParent(_rootObj.transform);
+        _dataStack.Push(obj);
     }
-    
-    /// <summary>
-    /// 从栈顶取出一个可复用对象。
-    /// 调用前需要确保栈中有对象。
-    /// </summary>
-    public GameObject Pop()
+
+    private static void Deactivate(GameObject obj)
     {
-        GameObject obj = _dataStack.Pop();
+        // PoolObj 在 OnEnable 中会重新安排 3 秒后的归还。
+        if (obj.TryGetComponent<PoolObj>(out var timer))
+            timer.CancelInvoke(nameof(PoolObj.PushDelay));
+        obj.SetActive(false);
+    }
+
+    /// <summary>
+    /// 达到上限时直接复用最早取出的对象，否则优先使用闲置对象。
+    /// </summary>
+    public GameObject Pop(GameObject prefab = null)
+    {
+        GameObject obj = null;
+        if (_activeList.Count >= _maxCount)
+        {
+            var oldest = _activeList.First;
+            _activeList.RemoveFirst();
+            obj = oldest.Value;
+            if (obj)
+            {
+                Deactivate(obj);
+                _activeList.AddLast(oldest);
+            }
+        }
+
+        if (!obj)
+        {
+            // 跨场景时，先前取出的对象可能已随场景销毁。
+            while (!obj && _dataStack.Count > 0)
+                obj = _dataStack.Pop();
+
+            if (!obj)
+            {
+                obj = GameObject.Instantiate(prefab ? prefab : Resources.Load<GameObject>(Name));
+                obj.name = Name;
+            }
+            _activeList.AddLast(obj);
+        }
+
+        obj.transform.SetParent(null);
+        obj.SetActive(true);
         return obj;
     }
     
@@ -76,6 +117,8 @@ public class PoolMgr : BaseMgr<PoolMgr>
     /// </summary>
     public void PushObj(GameObject obj)
     {
+        if (!obj || !_poolDic.TryGetValue(obj.name, out var pool)) return;
+
         // 首次归还对象时创建根节点，并在场景切换时保留
         if (_poolObj == null)
         {
@@ -83,41 +126,24 @@ public class PoolMgr : BaseMgr<PoolMgr>
             GameObject.DontDestroyOnLoad(_poolObj);
         }
         
-        string name =obj.name;
-        
-        // 首次归还该名称的对象时，创建对应的池数据
-        if (!_poolDic.ContainsKey(name))
-        {
-            _poolDic.Add(name,new PoolData(name));
-        }
-        
-        _poolDic[name].Push(obj,_poolObj);
-        obj.SetActive(false);
+        pool.Push(obj, _poolObj);
     }
     
     /// <summary>
     /// 根据名称获取对象。
-    /// 池中有对象时复用；没有时从 Resources 加载并实例化。
+    /// 第一次获取就建立分类池，记录每个活跃对象。
     /// </summary>
-    public GameObject GetObj(string name)
+    public GameObject GetObj(string name) => GetObj(name, null);
+
+    // 场景已绑定预制体时直接使用该引用，池中有闲置对象时仍优先复用。
+    public GameObject GetObj(string name, GameObject prefab)
     {
-        GameObject obj;
-        if (!_poolDic.ContainsKey(name) || _poolDic[name].Count() == 0)
+        if (!_poolDic.TryGetValue(name, out var pool))
         {
-            // 池中没有可用对象，创建新实例
-            obj = GameObject.Instantiate(Resources.Load<GameObject>(name));
-            // 保持对象名称与获取时使用的名称一致，便于归还
-            obj.name = name;
+            pool = new PoolData(name);
+            _poolDic.Add(name, pool);
         }
-        else
-        {
-            // 从池中取出对象，脱离池节点并重新激活
-             obj = _poolDic[name].Pop();
-             obj.transform.SetParent(null);
-             obj.SetActive(true);
-        }
-        
-        return obj;
+        return pool.Pop(prefab);
     }
     
     /// <summary>

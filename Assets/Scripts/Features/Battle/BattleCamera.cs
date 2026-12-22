@@ -11,56 +11,68 @@ namespace Features.Battle
         [SerializeField] private Transform target;
         [SerializeField] private Transform aimRing;
         [SerializeField] private VATInstancedRenderer formation;
-        [SerializeField, Min(1f)] private float closeSize = 22f;
         [SerializeField, Min(0.01f)] private float response = 9f;
-        [SerializeField] private bool startInOverview;
 
         private Camera lens;
-        private Vector3 origin;
-        private Vector3 overviewRingScale;
         private float zoom;
+        private float pitch;
         private float pinchDistance;
         private int firstId, secondId;
+        private int wave;
+        private bool returning;
+        private Transform model;
+        public Camera Lens => lens;
 
-        private void Start()
+        public void BeginWave(int index, Transform actor)
         {
+            model = actor;
             lens = GetComponent<Camera>();
-            origin = transform.position;
-            if (aimRing) overviewRingScale = aimRing.localScale;
-            zoom = startInOverview ? 1f : 0f;
-            Frame(1f);
+            wave = index;
+            returning = false;
+            zoom = index == 3 ? 1f : 0f;
+            aimRing.gameObject.SetActive(index != 1);
+            if (index == 1) Frame(1f);
+        }
+
+        public void ReturnToPlayer()
+        {
+            returning = true;
+            aimRing.gameObject.SetActive(false);
         }
 
         private void LateUpdate()
         {
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-                zoom = zoom < 0.5f ? 1f : 0f;
-
-            float scroll = Mouse.current?.scroll.ReadValue().y ?? 0f;
-            if (scroll != 0f) zoom -= Mathf.Sign(scroll) * 0.1f;
-            zoom = Mathf.Clamp01(zoom + Pinch());
-            Frame(1f - Mathf.Exp(-response * Time.deltaTime));
+            if (wave == 0) return;
+            if (!returning)
+            {
+                var keyboard = Keyboard.current;
+                if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+                    zoom = zoom < 0.5f ? 1f : 0f;
+                float scroll = Mouse.current?.scroll.ReadValue().y ?? 0f;
+                if (scroll != 0f) zoom -= Mathf.Sign(scroll) * 0.1f;
+                zoom = Mathf.Clamp01(zoom + Pinch());
+            }
+            Frame(1f - Mathf.Exp(-response * Time.deltaTime * (returning ? 0.52f : 1f)));
         }
 
         private void Frame(float blend)
         {
-            // 全景按阵列宽度及俯视投影高度取大值，给上下的战斗 UI 留白。
             Vector2 half = formation.HalfExtents;
-            float overview = Mathf.Max((half.x + 4f) / lens.aspect,
-                (half.y * Mathf.Abs(transform.up.z) + 4f) / 0.54f);
-            overview = Mathf.Max(closeSize, overview);
-            float size = closeSize * Mathf.Pow(overview / closeSize, zoom);
+            float overview = Mathf.Max((half.x + 2f) / lens.aspect, (half.y * 0.8f + 2f) / 0.56f);
+            float close = wave == 1 ? Mathf.Max(3f, 1.65f / lens.aspect) : 7.8f;
+            float size = Mathf.Lerp(close, Mathf.Max(close, overview), zoom);
+            if (returning) size = 3.8f;
+            pitch = Mathf.Lerp(pitch, returning ? 18f : wave == 1 ? 16f : 53f, blend);
             lens.orthographicSize = Mathf.Lerp(lens.orthographicSize, size, blend);
-            if (aimRing)
-            {
-                float t = Mathf.InverseLerp(closeSize, overview, lens.orthographicSize);
-                aimRing.localScale = overviewRingScale * Mathf.Lerp(0.36f, 1f, t);
-            }
+            transform.rotation = Quaternion.Euler(pitch, 0f, 0f);
 
-            // 近景跟随角色，全景回到阵列中心。
-            Vector3 offset = (target.position + Vector3.up * 2.5f) * (1f - zoom);
-            transform.position = Vector3.Lerp(transform.position, origin + offset, blend);
+            float t = wave == 3 ? Mathf.InverseLerp(close, overview, lens.orthographicSize) : 0f;
+            model.localScale = Vector3.one * Mathf.Lerp(1f, 3.3f, t);
+            aimRing.localScale = Vector3.one * Mathf.Lerp(1.7f, 9f, t);
+            Vector3 center = wave == 1 ? new Vector3(0f, 0.86f, 0f)
+                : Vector3.Lerp(target.position + Vector3.up, Vector3.zero, zoom);
+            if (returning) center = target.position + Vector3.up * 0.9f;
+            transform.position = center - transform.forward * 260f;
         }
 
         private float Pinch()

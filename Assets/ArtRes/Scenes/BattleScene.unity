@@ -270,6 +270,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5604254418548014476, guid: 3bf5487dd770957409a236fcc9c4253e, type: 3}
   m_PrefabInstance: {fileID: 1674962093}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &1674962096 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4804920343734558836, guid: 3bf5487dd770957409a236fcc9c4253e, type: 3}
+  m_PrefabInstance: {fileID: 1674962093}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1908268621
 GameObject:
   m_ObjectHideFlags: 0
@@ -378,9 +383,7 @@ MonoBehaviour:
   target: {fileID: 1980113586}
   aimRing: {fileID: 1960005047}
   formation: {fileID: 2081360472}
-  closeSize: 22
   response: 9
-  startInOverview: 0
 --- !u!1001 &1960005046
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -465,6 +468,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1980113586}
   - component: {fileID: 1980113585}
+  - component: {fileID: 1980113587}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -508,6 +512,23 @@ Transform:
   - {fileID: 1960005047}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1980113587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980113584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a58bae67750c447a99c460882abc55b1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  muzzle: {fileID: 1674962096}
+  attackRadius: 128
+  attackAngle: 68
+  attackDamage: 50
+  attackInterval: 0.5
 --- !u!1 &2006775906
 GameObject:
   m_ObjectHideFlags: 0
@@ -613,6 +634,9 @@ GameObject:
   - component: {fileID: 2081360471}
   - component: {fileID: 2081360472}
   - component: {fileID: 2081360473}
+  - component: {fileID: 2081360474}
+  - component: {fileID: 2081360475}
+  - component: {fileID: 2081360476}
   m_Layer: 0
   m_Name: VATInstancedRenderer
   m_TagString: Untagged
@@ -647,17 +671,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64f75ec96b1245aa9099e18d8d1b5051, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  renderMode: 0
   mesh: {fileID: 4300000, guid: face4d820a981dd449e534a7c65e48dd, type: 2}
   sourceMaterial: {fileID: 2100000, guid: cc41940d29836e740bb0d6dea678648c, type: 2}
   vatShader: {fileID: 4800000, guid: 3d0e7ae4b6e83cd439ee3296f2cede8a, type: 3}
   vatData: {fileID: 11400000, guid: 24b5dbcdbd5e6ce4abe647d63fe779e0, type: 2}
+  hitData: {fileID: 11400000, guid: 36aa9d1df633d4242ac28e32b681036f, type: 2}
+  defeatData: {fileID: 11400000, guid: 14fbb4417d018fd439ba5b0991682e6a, type: 2}
   count: 10000
   columns: 92
   centerVacancies: 120
-  spacing: 2
-  rowSpacing: 2.5
-  blockGap: 0.75
+  spacing: 1.4
+  rowSpacing: 1.65
+  blockGap: 0.4
   phaseSpread: 1
 --- !u!114 &2081360473
 MonoBehaviour:
@@ -673,6 +698,59 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   vatRenderer: {fileID: 2081360472}
   initialHealth: 100
+--- !u!114 &2081360474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081360470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe97ad63faa4d678da968b8eec7adaf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  player: {fileID: 1980113585}
+  view: {fileID: 1908268625}
+  timeLimit: 150
+  startAutomatic: 1
+--- !u!114 &2081360475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081360470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df990e5263ef4e469c1ee5e6342c1807, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  fanArc: {fileID: 113070478099847780, guid: 3f765a6d93fcefa4fa3d7d8f9c0025d2, type: 3}
+  muzzleFlash: {fileID: 598817358872825028, guid: 2a5e787ab4b8b29418f41cf3596fc0de, type: 3}
+  impact: {fileID: 39794705602368976, guid: 14cd7b8f3221b744eb2af275e761ce7b, type: 3}
+  breakShards: {fileID: 6008812259399763201, guid: 59bea1f6795bd434294cd396d8bd2fb7, type: 3}
+  music: {fileID: 8300000, guid: b6c666f0b3e479c42adae9e462581adc, type: 3}
+  fire: {fileID: 8300000, guid: ef91674298c82b94ab122579a7e69509, type: 3}
+  hit: {fileID: 8300000, guid: a6e70949bd1f4554caaea9fe6698dce5, type: 3}
+  defeat: {fileID: 8300000, guid: 38b9167fbcf23484f81a29dce45176ff, type: 3}
+  clear: {fileID: 8300000, guid: 86c036098174a9b4794f1618b6dd796e, type: 3}
+--- !u!114 &2081360476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081360470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 334d7df814264566827bd517ed9c01fc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  hudPrefab: {fileID: 3123084137141718630, guid: 54f976c442bc44c4cb1ff864dace20bc, type: 3}
+  nameplatePrefab: {fileID: 5683644571483178611, guid: 06b613975f15e8e46b385d89fe803313, type: 3}
+  damagePrefab: {fileID: 4286974639714294125, guid: e21621b45baa2cb44b134379023146cc, type: 3}
+  resultPrefab: {fileID: 7913764041266454974, guid: b2213aba81b7fbd4eaaf4f92b92cc6ed, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

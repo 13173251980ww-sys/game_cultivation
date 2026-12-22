@@ -88,10 +88,9 @@ public class VATBaker : EditorWindow
         #endregion
         
         #region 获取每帧的顶点信息
-        //计算动画总帧数
-        int sumFrames = Mathf.CeilToInt(
-            animationClip.length * frameRate
-        );
+        // 循环动画在末尾接回首帧，非循环动画额外保存结束姿势。
+        int intervalCount = Mathf.CeilToInt(animationClip.length * frameRate);
+        int sumFrames = animationClip.isLooping ? intervalCount : intervalCount + 1;
         
         //获取动画组件
         Animator animator = instance.GetComponentInChildren<Animator>();
@@ -108,7 +107,7 @@ public class VATBaker : EditorWindow
         
         for (int frame = 0; frame < sumFrames; frame++)
         {
-            float sampleTime = (float)frame / frameRate;
+            float sampleTime = frame == intervalCount ? animationClip.length : (float)frame / frameRate;
 
             animationClip.SampleAnimation(
                 instance,

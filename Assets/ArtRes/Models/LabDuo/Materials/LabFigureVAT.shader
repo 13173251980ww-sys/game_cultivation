@@ -9,12 +9,15 @@ Shader "Battle/Lab Figure VAT"
 
         _VATPositionTex ("VAT Position", 2D) = "black" {}
         _VATNormalTex ("VAT Object Normals", 2D) = "gray" {}
-        [ToggleUI] _VATUseNormals ("Use VAT Normals", Float) = 0
+        _VATTiming ("Idle Timing", Vector) = (1,1,1,0)
         _VATMinPosition ("VAT Min Position", Vector) = (0, 0, 0, 0)
         _VATPositionRange ("VAT Position Range", Vector) = (1, 1, 1, 0)
         _VATFrame ("VAT Frame", Float) = 0
-        _VATFrameCount ("VAT Frame Count", Float) = 1
         _VATVertexCount ("VAT Vertex Count", Float) = 1
+        _VATHitPositionTex ("Hit Positions", 2D) = "black" {}
+        _VATHitNormalTex ("Hit Normals", 2D) = "gray" {}
+        _VATDefeatPositionTex ("Defeat Positions", 2D) = "black" {}
+        _VATDefeatNormalTex ("Defeat Normals", 2D) = "gray" {}
     }
 
     SubShader
@@ -35,13 +38,21 @@ Shader "Battle/Lab Figure VAT"
 
             sampler2D _VATPositionTex;
             sampler2D _VATNormalTex;
-            float _VATUseNormals;
+            sampler2D _VATHitPositionTex, _VATHitNormalTex;
+            sampler2D _VATDefeatPositionTex, _VATDefeatNormalTex;
+            // x: frames, y: samples per second, z: clip length, w: has normals
+            float4 _VATTiming, _VATHitTiming, _VATDefeatTiming;
+            float3 _VATHitMinPosition, _VATHitPositionRange;
+            float3 _VATDefeatMinPosition, _VATDefeatPositionRange;
             float3 _VATMinPosition;
             float3 _VATPositionRange;
             float _VATFrame;
-            float _VATFrameCount;
             float _VATVertexCount;
-            float4 _VATPhaseParams; // x: batch start index, y: phase spread in cycles
+            float4 _VATPhaseParams; // x: batch offset, y: idle phase spread, z: use ECS
+
+            UNITY_INSTANCING_BUFFER_START(EnemyProps)
+                UNITY_DEFINE_INSTANCED_PROP(float4, _VATAnimation)
+            UNITY_INSTANCING_BUFFER_END(EnemyProps)
 
             struct Input
             {
@@ -62,8 +73,39 @@ Shader "Battle/Lab Figure VAT"
                 half3 view : TEXCOORD2;
                 half3 surface : TEXCOORD3;
                 float3 pos : TEXCOORD4;
+                half2 feedback : TEXCOORD5;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
+
+            // One-shot clips include the exact end pose, even for a partial final interval.
+            float OneShotFrame(float seconds, float4 timing)
+            {
+                float last = timing.x - 1.0;
+                float previous = max(last - 1.0, 0.0);
+                float samples = seconds * timing.y;
+                float tail = max(timing.z * timing.y - previous, 1e-5);
+                return samples < previous ? samples : min(last, previous + saturate((samples - previous) / tail));
+            }
+
+            void SampleVAT(inout Input v, float u, float frame, bool loop, float4 timing,
+                           sampler2D positions, sampler2D normals, float3 minimum, float3 range)
+            {
+                float row = floor(frame);
+                float next = row + 1.0;
+                if (next >= timing.x) next = loop ? 0.0 : row;
+                float4 uv0 = float4(u, (row + 0.5) / timing.x, 0, 0);
+                float4 uv1 = float4(u, (next + 0.5) / timing.x, 0, 0);
+                float blend = frac(frame);
+                float3 pos = lerp(tex2Dlod(positions, uv0).rgb, tex2Dlod(positions, uv1).rgb, blend);
+                v.vertex.xyz = pos * range + minimum;
+                if (timing.w > 0.5)
+                {
+                    float3 n0 = tex2Dlod(normals, uv0).rgb * 2.0 - 1.0;
+                    float3 n1 = tex2Dlod(normals, uv1).rgb * 2.0 - 1.0;
+                    float3 n = lerp(n0, n1, blend);
+                    v.normal = dot(n, n) > 1e-8 ? normalize(n) : n0;
+                }
+            }
 
             Interpolators vert(Input v)
             {
@@ -73,51 +115,45 @@ Shader "Battle/Lab Figure VAT"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
                 float vatU = (v.vertexID + 0.5) / _VATVertexCount;
-                float frame = _VATFrame;
+                float3 anim = 0;
                 #if defined(UNITY_INSTANCING_ENABLED)
-                // Stable per-instance phase, independent of vertex and world position.
-                uint id = (uint)_VATPhaseParams.x + unity_InstanceID;
-                uint hash = id * 0x9E3779B9u;
-                hash = (hash ^ (hash >> 16)) * 0x85EBCA6Bu;
-                float phase = (hash >> 8) * (1.0 / 16777216.0);
-                frame += phase * _VATPhaseParams.y * _VATFrameCount;
-                if (frame >= _VATFrameCount) frame -= _VATFrameCount;
+                if (_VATPhaseParams.z > 0.5)
+                    anim = UNITY_ACCESS_INSTANCED_PROP(EnemyProps, _VATAnimation).xyz;
                 #endif
 
-                float frame0 = floor(frame);
-                float frame1 = frame0 + 1.0;
-                if (frame1 >= _VATFrameCount)
+                if (anim.x > 1.5)
                 {
-                    frame1 = 0.0;
+                    SampleVAT(v, vatU, OneShotFrame(anim.y, _VATDefeatTiming), false, _VATDefeatTiming,
+                              _VATDefeatPositionTex, _VATDefeatNormalTex, _VATDefeatMinPosition, _VATDefeatPositionRange);
                 }
-
-                float blend = frac(frame);
-                float vatV0 = (frame0 + 0.5) / _VATFrameCount;
-                float vatV1 = (frame1 + 0.5) / _VATFrameCount;
-
-                float4 uv0 = float4(vatU, vatV0, 0, 0);
-                float4 uv1 = float4(vatU, vatV1, 0, 0);
-                float3 encodedPosition0 = tex2Dlod(_VATPositionTex, uv0).rgb;
-                float3 encodedPosition1 = tex2Dlod(_VATPositionTex, uv1).rgb;
-
-                float3 encodedPosition = lerp(
-                    encodedPosition0,
-                    encodedPosition1,
-                    blend
-                );
-                v.vertex.xyz = encodedPosition * _VATPositionRange + _VATMinPosition;
-
-                if (_VATUseNormals > 0.5)
+                else if (anim.x > 0.5)
                 {
-                    // Use the same vertex, frame pair and loop boundary as position.
-                    float3 n0 = tex2Dlod(_VATNormalTex, uv0).rgb * 2.0 - 1.0;
-                    float3 n1 = tex2Dlod(_VATNormalTex, uv1).rgb * 2.0 - 1.0;
-                    float3 n = lerp(n0, n1, blend);
-                    v.normal = dot(n, n) > 1e-8 ? normalize(n) : n0;
+                    SampleVAT(v, vatU, OneShotFrame(anim.y, _VATHitTiming), false, _VATHitTiming,
+                              _VATHitPositionTex, _VATHitNormalTex, _VATHitMinPosition, _VATHitPositionRange);
+                }
+                else
+                {
+                    float frame = _VATPhaseParams.z > 0.5 ? anim.y * _VATTiming.y : _VATFrame;
+                    #if defined(UNITY_INSTANCING_ENABLED)
+                    // Only idle loops have a per-enemy phase offset.
+                    uint id = _VATPhaseParams.z > 0.5 ? (uint)anim.z : (uint)_VATPhaseParams.x + unity_InstanceID;
+                    uint hash = id * 0x9E3779B9u;
+                    hash = (hash ^ (hash >> 16)) * 0x85EBCA6Bu;
+                    float phase = (hash >> 8) * (1.0 / 16777216.0);
+                    frame += phase * _VATPhaseParams.y * _VATTiming.x;
+                    #endif
+                    if (frame >= _VATTiming.x) frame -= _VATTiming.x;
+                    SampleVAT(v, vatU, frame, true, _VATTiming, _VATPositionTex, _VATNormalTex,
+                              _VATMinPosition, _VATPositionRange);
                 }
 
                 o.position = UnityObjectToClipPos(v.vertex);
                 o.pos = v.vertex.xyz;
+                o.feedback = half2(_Hit, _Dissolve);
+                if (anim.x > .5)
+                    o.feedback.x = 1 - smoothstep(.035, .15, anim.y);
+                if (anim.x > 1.5)
+                    o.feedback.y = smoothstep(.14, _VATDefeatTiming.z, anim.y);
                 o.uv = v.uv;
                 o.view = lerp(normalize(WorldSpaceViewDir(v.vertex)), UNITY_MATRIX_V[2].xyz, unity_OrthoParams.w);
                 o.normal = UnityObjectToWorldNormal(v.normal);
@@ -145,14 +181,15 @@ Shader "Battle/Lab Figure VAT"
                 half3 rim = half3(0.88, 0.945, 1.0) * (0.019h + 0.075h * gloss) * fresnel;
                 half3 lit = (base * diff + rim + spec * (0.006h + gloss * gloss * 0.34h)) * ao;
                 lit += base * i.surface.y * 0.74h;
-                lit = lerp(lit, lit * .48h + half3(.055h, .59h, .94h), _Hit);
-                if (_Dissolve > 0)
+                lit = lerp(lit, lit * .48h + half3(.055h, .59h, .94h), i.feedback.x);
+                half dissolve = i.feedback.y;
+                if (dissolve > 0)
                 {
                     float2 cell = floor(i.pos.xy * 49.) + floor(i.pos.z * 49.) * 11.;
                     float threshold = frac(52.982 * frac(dot(cell, float2(.06711056, .00583715))));
-                    clip(threshold - _Dissolve);
-                    lit = lerp(lit, half3(1, .53, .094), saturate(_Dissolve * 2));
-                    lit += half3(1, .56, .14) * (1 - smoothstep(.0, .11, threshold - _Dissolve));
+                    clip(threshold - dissolve);
+                    lit = lerp(lit, half3(1, .53, .094), saturate(dissolve * 2));
+                    lit += half3(1, .56, .14) * (1 - smoothstep(.0, .11, threshold - dissolve));
                 }
                 return half4(lit, 1);
             }

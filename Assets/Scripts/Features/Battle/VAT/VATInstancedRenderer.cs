@@ -1,4 +1,7 @@
+using Features.Battle.ECS.Components;
+using Features.Battle.ECS.Systems;
 using Features.Battle.Formation;
+using Unity.Entities;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -7,20 +10,19 @@ namespace Features.Battle.VAT
 {
     public class VATInstancedRenderer : MonoBehaviour
     {
-        // 保留现有场景中 Empty 的序列化值。
-        private enum RenderMode
-        {
-            VAT = 0,
-            Empty = 2
-        }
-
-        [Tooltip("运行时切换同一阵列的绘制方式。Empty 保留场景，仅停止绘制角色。")] [SerializeField]
-        private RenderMode renderMode;
-
         [Header("VAT")] [SerializeField] private Mesh mesh;
         [SerializeField] private Material sourceMaterial;
         [SerializeField] private Shader vatShader;
         [SerializeField] private VATClipData vatData;
+        [SerializeField] private VATClipData hitData;
+        [SerializeField] private VATClipData defeatData;
+
+        public EnemyAnimationDurations AnimationDurations => new EnemyAnimationDurations
+        {
+            Idle = vatData.duration,
+            Hit = hitData.duration,
+            Defeat = defeatData.duration
+        };
 
         [Header("角色阵列")] [SerializeField, Min(1)]
         private int count = 10000;
@@ -31,13 +33,13 @@ namespace Features.Battle.VAT
         private int centerVacancies = 120;
 
         [Tooltip("同一行内的列间距（X 轴）。")] [SerializeField, Min(0.01f)]
-        private float spacing = 2f;
+        private float spacing = 1.4f;
 
         [Tooltip("行间距（Z 轴），用于补偿俯视角造成的纵向压缩。")] [SerializeField, Min(0.01f)]
-        private float rowSpacing = 2.5f;
+        private float rowSpacing = 1.65f;
 
         [Tooltip("每十行、十列之间额外留出的间隔。")] [SerializeField, Min(0f)]
-        private float blockGap = 0.75f;
+        private float blockGap = 0.4f;
 
         [Tooltip("0 表示同步播放，1 表示在整个动画周期内错开起始时间。")] [SerializeField, Range(0f, 1f)]
         private float phaseSpread = 1f;
@@ -48,10 +50,13 @@ namespace Features.Battle.VAT
         private static readonly ProfilerMarker VatMarker = new ProfilerMarker("VAT.SubmitInstances");
         private static readonly int VatFrame = Shader.PropertyToID("_VATFrame");
         private static readonly int VatPhaseParams = Shader.PropertyToID("_VATPhaseParams");
+        private static readonly int VatAnimation = Shader.PropertyToID("_VATAnimation");
+        private readonly Vector4[] _batchAnimations = new Vector4[BatchSize];
         [System.NonSerialized] private Matrix4x4[] _matrices;
         [System.NonSerialized] private Material _vatMaterial;
         [System.NonSerialized] private MaterialPropertyBlock _vatProperties;
-        [System.NonSerialized] private (int, int, int, float, float, float) _layout;
+        private readonly Matrix4x4[] _batchMatrices = new Matrix4x4[BatchSize];
+        private int wave;
 
         public int InstanceCount => _matrices?.Length ?? 0;
 
@@ -70,14 +75,36 @@ namespace Features.Battle.VAT
                 return;
             }
 
-            InitMatrices();
+            if (!mesh || !ValidClip(vatData) || !ValidClip(hitData) || !ValidClip(defeatData))
+            {
+                Debug.LogError("请检查待机、受击和死亡 VAT 配置的时长、顶点数及纹理尺寸。", this);
+                enabled = false;
+                return;
+            }
+
+            if (wave != 0) SetWave(wave);
         }
 
-        private void InitMatrices()
+        private bool ValidClip(VATClipData clip)
         {
-            _layout = (count, columns, centerVacancies, spacing, rowSpacing, blockGap);
-            _matrices = BattleFormation.CreateMatrices(count, columns, centerVacancies,
-                spacing, rowSpacing, blockGap);
+            return clip && clip.vertexCount == mesh.vertexCount && clip.frameCount > 0 &&
+                   clip.duration > 0 && clip.sampleRate > 0 &&
+                   clip.positionTexture && clip.positionTexture.width == clip.vertexCount &&
+                   clip.positionTexture.height == clip.frameCount &&
+                   (!clip.normalTexture || (clip.normalTexture.width == clip.vertexCount &&
+                                            clip.normalTexture.height == clip.frameCount));
+        }
+
+        public void SetWave(int number)
+        {
+            wave = number;
+            _matrices = wave switch
+            {
+                1 => new[] { Matrix4x4.TRS(new Vector3(1.08f, 0f, 0f),
+                    Quaternion.Euler(0f, 56f, 0f), Vector3.one) },
+                2 => BattleFormation.CreateMatrices(213, 15, 27, 1.26f, 1.44f, 0f),
+                _ => BattleFormation.CreateMatrices(count, columns, centerVacancies, spacing, rowSpacing, blockGap)
+            };
 
             // 仅在重排时计算，移动边界与全景镜头共用实际站位。
             float nearestSquared = float.PositiveInfinity;
@@ -97,23 +124,9 @@ namespace Features.Battle.VAT
             // 旧的场景快照可能还没有序列化 vatShader 引用。
             if (!vatShader) vatShader = Shader.Find("Battle/Lab Figure VAT");
 
-            if (!mesh || !sourceMaterial || !vatShader || !vatData || !vatData.positionTexture)
+            if (!sourceMaterial || !vatShader || !vatShader.isSupported)
             {
-                Debug.LogError("请绑定网格、原始材质、VAT Shader 和包含位置纹理的 VAT 配置。", this);
-                return;
-            }
-
-            Texture2D positions = vatData.positionTexture;
-            if (vatData.sampleRate <= 0 || vatData.frameCount <= 0 || !vatShader.isSupported)
-            {
-                Debug.LogError("VAT 采样率、帧数无效或当前设备不支持 VAT Shader。", this);
-                return;
-            }
-
-            if (mesh.vertexCount != vatData.vertexCount || positions.width != vatData.vertexCount ||
-                positions.height != vatData.frameCount)
-            {
-                Debug.LogError("网格顶点数或位置纹理尺寸与 VAT 配置不符。", this);
+                Debug.LogError("请绑定原始材质和当前设备支持的 VAT Shader。", this);
                 return;
             }
 
@@ -126,33 +139,25 @@ namespace Features.Battle.VAT
                 enableInstancing = true
             };
 
-            _vatMaterial.SetTexture("_VATPositionTex", positions);
-            _vatMaterial.SetVector("_VATMinPosition", vatData.minPosition);
-            _vatMaterial.SetVector("_VATPositionRange", vatData.positionRange);
-            _vatMaterial.SetFloat("_VATFrameCount", vatData.frameCount);
             _vatMaterial.SetFloat("_VATVertexCount", vatData.vertexCount);
-            _vatMaterial.SetFloat(VatFrame, 0f);
-
-            Texture2D normals = vatData.normalTexture;
-            bool useNormals = normals && normals.width == positions.width && normals.height == positions.height;
-            if (useNormals)
-            {
-                _vatMaterial.SetTexture("_VATNormalTex", normals);
-            }
-            else if (normals)
-            {
-                Debug.LogWarning("VAT 法线纹理尺寸不匹配，已使用原始网格法线。", this);
-            }
-
-            _vatMaterial.SetFloat("_VATUseNormals", useNormals ? 1f : 0f);
+            BindClip("_VAT", vatData);
+            BindClip("_VATHit", hitData);
+            BindClip("_VATDefeat", defeatData);
         }
 
-        private void Update()
+        private void BindClip(string prefix, VATClipData clip)
         {
-            if (renderMode == RenderMode.Empty) return;
+            _vatMaterial.SetTexture(prefix + "PositionTex", clip.positionTexture);
+            _vatMaterial.SetTexture(prefix + "NormalTex", clip.normalTexture);
+            _vatMaterial.SetVector(prefix + "MinPosition", clip.minPosition);
+            _vatMaterial.SetVector(prefix + "PositionRange", clip.positionRange);
+            _vatMaterial.SetVector(prefix + "Timing", new Vector4(
+                clip.frameCount, clip.sampleRate, clip.duration, clip.normalTexture ? 1f : 0f));
+        }
 
-            if (_matrices == null || _layout != (count, columns, centerVacancies, spacing, rowSpacing, blockGap))
-                InitMatrices();
+        private void LateUpdate()
+        {
+            if (_matrices == null) return;
 
             if (!_vatMaterial) InitVatMaterial();
             if (!_vatMaterial || !mesh || !vatData)
@@ -163,14 +168,21 @@ namespace Features.Battle.VAT
 
             using (VatMarker.Auto())
             {
-                // CPU 只更新共用的播放进度，每个实例在 Shader 中叠加固定相位。
-                float frame = Mathf.Repeat(Time.time * vatData.sampleRate, vatData.frameCount);
-                _vatMaterial.SetFloat(VatFrame, frame);
-                SubmitInstances();
+                var world = World.DefaultGameObjectInjectionWorld;
+                var animations = world != null && world.IsCreated
+                    ? world.GetExistingSystemManaged<EnemyAnimationSyncSystem>()?.AnimationData
+                    : null;
+                if (animations == null || animations.Length != _matrices.Length)
+                {
+                    // ECS 尚未就绪时沿用全局待机进度。
+                    _vatMaterial.SetFloat(VatFrame, Mathf.Repeat(Time.time * vatData.sampleRate, vatData.frameCount));
+                    animations = null;
+                }
+                SubmitInstances(animations);
             }
         }
 
-        private void SubmitInstances()
+        private void SubmitInstances(Vector4[] animations)
         {
             var parameters = new RenderParams(_vatMaterial)
             {
@@ -181,12 +193,31 @@ namespace Features.Battle.VAT
                 lightProbeUsage = LightProbeUsage.Off
             };
 
-            for (int start = 0; start < _matrices.Length; start += BatchSize)
+            // 消散完的实例不再提交。压紧后仍使用原始 ID 计算待机相位。
+            if (animations == null) _vatProperties.Clear();
+            int size = 0;
+            for (int i = 0; i < _matrices.Length; i++)
             {
-                int size = Mathf.Min(BatchSize, _matrices.Length - start);
-                _vatProperties.SetVector(VatPhaseParams, new Vector4(start, phaseSpread, 0f, 0f));
-                Graphics.RenderMeshInstanced(parameters, mesh, 0, _matrices, size, start);
+                if (animations != null)
+                {
+                    Vector4 anim = animations[i];
+                    if (anim.x == (float)EnemyAnimationState.Defeat && anim.y >= defeatData.duration)
+                        continue;
+                    _batchAnimations[size] = anim;
+                }
+                _batchMatrices[size++] = _matrices[i];
+                if (size < BatchSize) continue;
+                DrawBatch(parameters, size, animations != null, i + 1 - size);
+                size = 0;
             }
+            if (size > 0) DrawBatch(parameters, size, animations != null, _matrices.Length - size);
+        }
+
+        private void DrawBatch(RenderParams parameters, int size, bool hasData, int start)
+        {
+            if (hasData) _vatProperties.SetVectorArray(VatAnimation, _batchAnimations);
+            _vatProperties.SetVector(VatPhaseParams, new Vector4(start, phaseSpread, hasData ? 1f : 0f, 0f));
+            Graphics.RenderMeshInstanced(parameters, mesh, 0, _batchMatrices, size);
         }
 
         private void OnDisable()

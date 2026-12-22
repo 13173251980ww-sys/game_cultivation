@@ -1,109 +1,86 @@
-﻿using Features.Battle.ECS.Components;
+using Features.Battle.ECS.Components;
 using Features.Battle.VAT;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace Features.Battle.ECS.Bootstrap
 {
-    public class EnemyBootstrap : MonoBehaviour
+    public sealed class EnemyBootstrap : MonoBehaviour
     {
         [SerializeField] private VATInstancedRenderer vatRenderer;
-        [SerializeField] private int initialHealth = 100;
+        [SerializeField, Min(1)] private int initialHealth = 100;
 
-        private World _world;
-        private NativeArray<Entity> _enemies;
-        
-        private EntityManager _entityManager;
-        private EntityArchetype _enemyArchetype;
-        
-        private void Start()
+        private World world;
+        private EntityManager manager;
+        private NativeArray<Entity> enemies;
+        private Entity session;
+        public int Count => enemies.IsCreated ? enemies.Length : 0;
+        public VATInstancedRenderer Formation => vatRenderer;
+        public int Defeated => manager.GetComponentData<BattleProgress>(session).Defeated;
+        public DynamicBuffer<FanAttack> Shots => manager.GetBuffer<FanAttack>(session);
+        public DynamicBuffer<HitFeedback> Hits => manager.GetBuffer<HitFeedback>(session);
+        public float HealthFraction(int index) =>
+            (float)manager.GetComponentData<Health>(enemies[index]).Current / initialHealth;
+
+        public void BeginWave(int wave)
         {
-            if (vatRenderer == null || vatRenderer.InstanceCount == 0)
+            Release();
+            vatRenderer.SetWave(wave);
+            world = World.DefaultGameObjectInjectionWorld;
+            manager = world.EntityManager;
+            session = manager.CreateSingleton(vatRenderer.AnimationDurations);
+            manager.AddComponentData(session, new BattleProgress { Speed = 1f });
+            manager.AddBuffer<FanAttack>(session);
+            manager.AddBuffer<HitFeedback>(session);
+
+            var archetype = manager.CreateArchetype(typeof(EnemyTag), typeof(EnemyId),
+                typeof(EnemyPosition), typeof(Health), typeof(Damage), typeof(DeadTag), typeof(EnemyAnimation));
+            enemies = manager.CreateEntity(archetype, vatRenderer.InstanceCount, Allocator.Persistent);
+            for (int i = 0; i < enemies.Length; i++)
             {
-                Debug.LogError("VAT 渲染器未绑定或排阵尚未初始化");
-                return;
-            }
-
-            _world = World.DefaultGameObjectInjectionWorld;
-            _entityManager = _world.EntityManager;
-
-            _enemyArchetype = _entityManager.CreateArchetype(
-                typeof(EnemyTag),
-                typeof(EnemyId),
-                typeof(EnemyPosition),
-                typeof(Health),
-                typeof(Damage)
-            );
-
-            // 批量创建实体
-            _enemies = _entityManager.CreateEntity(
-                _enemyArchetype,
-                vatRenderer.InstanceCount,
-                Allocator.Persistent
-            );
-
-            // 初始化敌人数据
-            InitializeEnemies();
-
-            Debug.Log($"创建敌人数量：{_enemies.Length}");
-        }
-        
-        /// <summary>
-        /// 初始化敌人数据
-        /// </summary>
-        private void InitializeEnemies()
-        {
-            for (int i = 0; i < _enemies.Length; i++)
-            {
-                Entity enemy = _enemies[i];
-
-                // 获取对应的渲染位置
-                Vector3 position = vatRenderer.GetInstancePosition(i);
-
-                // 初始化敌人编号
-                _entityManager.SetComponentData(enemy, new EnemyId
-                {
-                    Value = i
-                });
-
-                // 初始化敌人位置
-                _entityManager.SetComponentData(enemy, new EnemyPosition
-                {
-                    Value = new float3(
-                        position.x,
-                        position.y,
-                        position.z
-                    )
-                });
-
-                // 初始化敌人血量
-                _entityManager.SetComponentData(enemy, new Health
-                {
-                    Current = initialHealth,
-                    Max = initialHealth
-                });
-
-                // 初始化伤害
-                _entityManager.SetComponentData(enemy, new Damage
-                {
-                    Value = 0
-                });
+                Entity enemy = enemies[i];
+                manager.SetComponentData(enemy, new EnemyId { Value = i });
+                manager.SetComponentData(enemy, new EnemyPosition { Value = vatRenderer.GetInstancePosition(i) });
+                manager.SetComponentData(enemy, new Health { Current = initialHealth, Max = initialHealth });
+                manager.SetComponentEnabled<DeadTag>(enemy, false);
             }
         }
-        
-        private void OnDestroy()
+
+        public void SetSpeed(float speed)
         {
-            if (!_enemies.IsCreated)
-                return;
+            var progress = manager.GetComponentData<BattleProgress>(session);
+            if (progress.Speed == speed) return;
+            progress.Speed = speed;
+            manager.SetComponentData(session, progress);
+        }
 
-            if (_world != null && _world.IsCreated)
+        public bool TryFindTarget(Vector3 origin, out Vector3 target)
+        {
+            target = default;
+            float closest = float.PositiveInfinity;
+            for (int i = 0; i < Count; i++)
             {
-                _entityManager.DestroyEntity(_enemies);
+                Vector3 point = vatRenderer.GetInstancePosition(i);
+                float distance = (point - origin).sqrMagnitude;
+                if (distance >= closest || manager.IsComponentEnabled<DeadTag>(enemies[i])) continue;
+                target = point;
+                closest = distance;
             }
+            return !float.IsInfinity(closest);
+        }
 
-            _enemies.Dispose();
+        private void OnDestroy() => Release();
+
+        private void Release()
+        {
+            if (world != null && world.IsCreated)
+            {
+                if (enemies.IsCreated) manager.DestroyEntity(enemies);
+                if (manager.Exists(session)) manager.DestroyEntity(session);
+            }
+            if (enemies.IsCreated) enemies.Dispose();
+            session = Entity.Null;
         }
     }
 }

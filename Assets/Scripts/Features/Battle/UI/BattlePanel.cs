@@ -1,3 +1,4 @@
+using Features.Battle;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -11,6 +12,7 @@ public sealed class BattlePanel : BasePanel
     private Light mainSun;
     private bool standalone;
     private bool navigation;
+    private BattleSession session;
     public bool Ready { get; private set; }
 
     // 在编辑器直接从 BattleScene 播放时也加载同一个 Addressables 面板。
@@ -35,7 +37,7 @@ public sealed class BattlePanel : BasePanel
             navigation = EventSystem.current.sendNavigationEvents;
             EventSystem.current.sendNavigationEvents = false;
         }
-        if (standalone) Ready = true;
+        if (standalone) BindSession();
         else EnterBattle();
     }
 
@@ -57,9 +59,22 @@ public sealed class BattlePanel : BasePanel
         SceneManager.sceneLoaded -= OnBattleLoaded;
         if (mainCamera) mainCamera.SetActive(false);
         if (mainSun) mainSun.enabled = false;
-        Ready = true;
+        BindSession();
         PanelGroup.interactable = true;
         PanelGroup.blocksRaycasts = true;
+    }
+
+    private void BindSession()
+    {
+        session = FindObjectOfType<BattleSession>();
+        if (!session)
+        {
+            Debug.LogError("BattleScene 缺少 BattleSession，返回主界面。");
+            ExitBattle();
+            return;
+        }
+        session.Bind(transform.Find("Layout"));
+        Ready = true;
     }
 
     protected override void ClickButton(string controlName)
@@ -71,6 +86,7 @@ public sealed class BattlePanel : BasePanel
     private void ExitBattle()
     {
         Ready = false;
+        if (session) session.StopBattle();
         PanelGroup.interactable = false;
         PanelGroup.blocksRaycasts = false;
         if (standalone)

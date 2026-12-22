@@ -19,6 +19,10 @@ namespace Features.Battle.Player
         private PlayerStateMachine stateMachine;
         private InputAction move;
 
+        public InputAction AttackAction => moveAction.action.actionMap.FindAction("Attack", true);
+        public bool Aiming { get; set; }
+        public Vector2 AutoMove { get; set; }
+        public bool IsManual => move != null && move.ReadValue<Vector2>().sqrMagnitude > MoveDeadZone * MoveDeadZone;
         public Vector2 MoveInput { get; private set; }
         public bool HasMoveInput => MoveInput.sqrMagnitude > MoveDeadZone * MoveDeadZone;
         public PlayerIdleState IdleState { get; private set; }
@@ -36,7 +40,7 @@ namespace Features.Battle.Player
 
         private void Update()
         {
-            MoveInput = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
+            MoveInput = Vector2.ClampMagnitude(IsManual ? move.ReadValue<Vector2>() : AutoMove, 1f);
             stateMachine.Update();
         }
 
@@ -55,14 +59,17 @@ namespace Features.Battle.Player
             if (!HasMoveInput) return;
             Vector3 direction = new Vector3(MoveInput.x, 0f, MoveInput.y);
             if (view) direction = Quaternion.Euler(0f, view.eulerAngles.y, 0f) * direction;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
+            if (!Aiming)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                    Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
 
             Vector3 next = transform.position + direction * (moveSpeed * Time.deltaTime);
             if (formation)
             {
-                float radius = Mathf.Max(0f, formation.InnerRadius - clearance);
-                Vector2 offset = Vector2.ClampMagnitude(new Vector2(next.x, next.z), radius);
+                // 单挑从左侧起步，围阵从中心起步。各自保留安全距离。
+                float radius = formation.InnerRadius - Mathf.Min(clearance, formation.InnerRadius * 0.45f);
+                Vector2 center = formation.InstanceCount == 1 ? Vector2.left * formation.InnerRadius : Vector2.zero;
+                Vector2 offset = center + Vector2.ClampMagnitude(new Vector2(next.x, next.z) - center, radius);
                 next = new Vector3(offset.x, next.y, offset.y);
             }
             transform.position = next;

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53374e923f98921498f05215312d0187, type: 3}
+  m_Name: OkabeRintaro_Battle_OkabeDefeat_VAT_Config
+  m_EditorClassIdentifier: 
+  positionTexture: {fileID: 2800000, guid: f32d97e1dd61fc34c9d628bf9c6f43ee, type: 2}
+  normalTexture: {fileID: 2800000, guid: caf3d3e279b413b49b5a2341e05609b6, type: 2}
+  minPosition: {x: -0.42596272, y: 0, z: -0.40681067}
+  positionRange: {x: 0.9611949, y: 1.7640861, z: 1.0769647}
+  frameCount: 10
+  vertexCount: 3203
+  duration: 0.41
+  sampleRate: 20
