@@ -37,7 +37,9 @@ namespace Features.Battle.UI
             if (data.pointerId == pointer) pointer = null;
         }
 
-        private void OnDisable()
+        private void OnDisable() => ResetInput();
+
+        public void ResetInput()
         {
             pointer = null;
             pressed = false;
@@ -46,7 +48,7 @@ namespace Features.Battle.UI
 
         private void OnApplicationFocus(bool focus)
         {
-            if (!focus) OnDisable();
+            if (!focus) ResetInput();
         }
     }
 }

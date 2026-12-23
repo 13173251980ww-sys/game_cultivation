@@ -13,7 +13,8 @@ namespace Features.Battle.UI
         private const float OverviewSize = 24f;
         private RectTransform damageLayer;
         private RectTransform root, heroName, enemyName, result;
-        private Text timer, wave, count, slow, mode, resultText, title;
+        private Text timer, wave, count, resultText, title;
+        private Button restart;
         private Image progress, cooldown, enemyHealth;
         private int lastSeconds = -1, lastKills = -1;
         private int total;
@@ -53,30 +54,24 @@ namespace Features.Battle.UI
             result.anchoredPosition = new Vector2(0, -365);
             resultText = result.Find("ResultText").GetComponent<Text>();
             title = result.Find("Title").GetComponent<Text>();
-            slow = Instantiate(wave, root);
-            slow.rectTransform.anchorMin = slow.rectTransform.anchorMax = new Vector2(.5f, 1f);
-            slow.rectTransform.anchoredPosition = new Vector2(0, -287);
-            slow.alignment = TextAnchor.MiddleCenter;
-            slow.text = "0.5×";
-
-            // 使用原有波次面板的底图和字体，避免覆盖中间的操作区域。
-            var toggle = Instantiate(root.Find("Wave/Frame").GetComponent<Image>(), root);
-            toggle.name = "BattleMode";
-            toggle.rectTransform.anchorMin = toggle.rectTransform.anchorMax = Vector2.one;
-            toggle.rectTransform.anchoredPosition = new Vector2(-133, -258);
-            toggle.rectTransform.sizeDelta = new Vector2(191, 84);
-            toggle.raycastTarget = true;
-            var button = toggle.gameObject.AddComponent<Button>();
-            button.targetGraphic = toggle;
-            button.onClick.AddListener(battle.ToggleMode);
-            mode = Instantiate(wave, toggle.transform);
-            mode.rectTransform.anchoredPosition = Vector2.zero;
-            mode.rectTransform.sizeDelta = toggle.rectTransform.sizeDelta;
-            mode.alignment = TextAnchor.MiddleCenter;
-            mode.fontSize = 34;
+            var frame = Instantiate(root.Find("Wave/Frame").GetComponent<Image>(), root);
+            frame.name = "RestartBattle";
+            frame.rectTransform.anchorMin = frame.rectTransform.anchorMax = Vector2.one;
+            frame.rectTransform.anchoredPosition = new Vector2(-133, -258);
+            frame.rectTransform.sizeDelta = new Vector2(191, 84);
+            frame.raycastTarget = true;
+            restart = frame.gameObject.AddComponent<Button>();
+            restart.targetGraphic = frame;
+            restart.onClick.AddListener(battle.Restart);
+            var label = Instantiate(wave, frame.transform);
+            label.rectTransform.anchoredPosition = Vector2.zero;
+            label.rectTransform.sizeDelta = frame.rectTransform.sizeDelta;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.fontSize = 34;
+            label.text = "再来一局";
         }
 
-        public void Begin(int index, int size, bool automatic)
+        public void Begin(int index, int size)
         {
             ClearDamage();
             total = size;
@@ -86,10 +81,9 @@ namespace Features.Battle.UI
             result.gameObject.SetActive(false);
             heroName.gameObject.SetActive(index == 1);
             enemyName.gameObject.SetActive(index == 1);
-            ShowMode(automatic);
+            restart.gameObject.SetActive(false);
         }
 
-        public void ShowMode(bool automatic) => mode.text = automatic ? "自动" : "手动";
 
         public void ShowDamage(Camera camera, DynamicBuffer<HitFeedback> hits)
         {
@@ -138,7 +132,7 @@ namespace Features.Battle.UI
                 PoolMgr.Instance.PushObj(damageLayer.GetChild(i).gameObject);
         }
 
-        public void Refresh(float seconds, int defeated, float remaining, bool halfSpeed)
+        public void Refresh(float seconds, int defeated, float remaining)
         {
             int second = Mathf.CeilToInt(seconds);
             if (second != lastSeconds)
@@ -153,7 +147,6 @@ namespace Features.Battle.UI
                 progress.fillAmount = (float)defeated / total;
             }
             cooldown.fillAmount = 1f - remaining;
-            if (slow.gameObject.activeSelf != halfSpeed) slow.gameObject.SetActive(halfSpeed);
         }
 
         public void PlaceNames(Camera camera, Vector3 player, Vector3 enemy, float health)
@@ -180,7 +173,7 @@ namespace Features.Battle.UI
             result.gameObject.SetActive(true);
             title.text = won ? "全数击破" : "时间到";
             resultText.text = count.text;
-            mode.text = "再来一局";
+            restart.gameObject.SetActive(true);
         }
 
         private void OnDestroy()

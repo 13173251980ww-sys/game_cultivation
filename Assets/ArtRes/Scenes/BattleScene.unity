@@ -713,7 +713,6 @@ MonoBehaviour:
   player: {fileID: 1980113585}
   view: {fileID: 1908268625}
   timeLimit: 150
-  startAutomatic: 1
 --- !u!114 &2081360475
 MonoBehaviour:
   m_ObjectHideFlags: 0

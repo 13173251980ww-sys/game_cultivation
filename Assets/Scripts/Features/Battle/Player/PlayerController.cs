@@ -16,13 +16,11 @@ namespace Features.Battle.Player
         [SerializeField] private Transform view;
         
         private const float MoveDeadZone = 0.1f;
-        private PlayerStateMachine stateMachine;
+        private PlayerStateMachine movementMachine;
         private InputAction move;
 
         public InputAction AttackAction => moveAction.action.actionMap.FindAction("Attack", true);
         public bool Aiming { get; set; }
-        public Vector2 AutoMove { get; set; }
-        public bool IsManual => move != null && move.ReadValue<Vector2>().sqrMagnitude > MoveDeadZone * MoveDeadZone;
         public Vector2 MoveInput { get; private set; }
         public bool HasMoveInput => MoveInput.sqrMagnitude > MoveDeadZone * MoveDeadZone;
         public PlayerIdleState IdleState { get; private set; }
@@ -32,7 +30,7 @@ namespace Features.Battle.Player
 
         private void Awake()
         {
-            stateMachine = new PlayerStateMachine();
+            movementMachine = new PlayerStateMachine();
 
             IdleState = new PlayerIdleState(this);
             MoveState = new PlayerMoveState(this);
@@ -40,13 +38,13 @@ namespace Features.Battle.Player
 
         private void Update()
         {
-            MoveInput = Vector2.ClampMagnitude(IsManual ? move.ReadValue<Vector2>() : AutoMove, 1f);
-            stateMachine.Update();
+            MoveInput = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
+            movementMachine.Update();
         }
 
         public void ChangeState(PlayerState newState)
         {
-            stateMachine.ChangeState(newState);
+            movementMachine.ChangeState(newState);
         }
 
         public void SetMoving(bool moving)
@@ -99,6 +97,13 @@ namespace Features.Battle.Player
 
             animator.applyRootMotion = false;
             move.Enable();
+            ResetMovement();
+        }
+
+        public void ResetMovement()
+        {
+            MoveInput = Vector2.zero;
+            Aiming = false;
             ChangeState(IdleState);
         }
 
@@ -106,7 +111,7 @@ namespace Features.Battle.Player
         {
             move?.Disable();
             MoveInput = Vector2.zero;
-            stateMachine?.ChangeState(null);
+            movementMachine?.ChangeState(null);
         }
     }
 }

@@ -20,27 +20,15 @@ namespace Features.Battle.Player
 
         private static readonly int FireTrigger = Animator.StringToHash("FanAttack");
         private Animator animator;
-        private float cooldown;
-        private float windup;
-        public float Cooldown => Mathf.Clamp01(cooldown / attackInterval);
-        public bool Ready => cooldown <= 0f && windup <= 0f;
-        public bool WindingUp => windup > 0f;
-
         private void Awake() => animator = muzzle.GetComponentInParent<Animator>();
 
         public void ResetAttack()
         {
-            cooldown = windup = 0f;
             animator.ResetTrigger(FireTrigger);
             animator.Play("Idle", 0, 0f);
         }
 
-        public void Begin()
-        {
-            animator.SetTrigger(FireTrigger);
-            windup = 0.1f;
-            cooldown = attackInterval;
-        }
+        public void Begin() => animator.SetTrigger(FireTrigger);
 
         // 在 Animator 更新之后校正根节点，保证枪口朝向拖动方向。
         public void Face(Vector3 direction)
@@ -51,13 +39,10 @@ namespace Features.Battle.Player
             transform.Rotate(Vector3.up, yaw, Space.World);
         }
 
-        public bool Advance(float dt, out FanAttack shot)
+        public bool TryCreateShot(out FanAttack shot)
         {
             shot = default;
-            cooldown = Mathf.Max(0, cooldown - dt);
-            if (!WindingUp) return false;
-            windup -= dt;
-            if (windup > 0f || !TryGetAim(out var origin, out var direction)) return false;
+            if (!TryGetAim(out var origin, out var direction)) return false;
             shot = new FanAttack
             {
                 Origin = origin, Direction = direction, Range = attackRadius,
