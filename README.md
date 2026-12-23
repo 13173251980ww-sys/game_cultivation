@@ -35,6 +35,24 @@
 | Draw Calls | 约 10,000 | 23 | **99.77%** |
 | 总内存占用 | 3.99 GB | 0.72 GB | **81.95%** |
 
+**图 1 · 优化前的渲染与内存**
+
+第 155 帧绘制了约 5,080 万个三角形，Draw Calls 约为 10,000 次，共 10,003 个渲染批次，总内存占用 3.99 GB。
+
+![Unity Profiler 优化前第 155 帧的渲染统计与内存曲线](docs/performance/before-rendering.png)
+
+**图 2 · 优化后的渲染与内存**
+
+第 119 帧同样绘制了约 5,080 万个三角形。GPU Instancing 将 10,000 名敌人分成 20 批绘制，整帧的 Draw Calls 降至 23 次，总内存占用降至 0.72 GB。
+
+![Unity Profiler 优化后第 119 帧的渲染统计，实例化绘制占 23 个批次中的 20 个](docs/performance/after-rendering.png)
+
+**图 3 · 优化后的 CPU 耗时**
+
+切换到 CPU 视图查看图 2 中的第 119 帧，总耗时为 8.64 ms，其中编辑器循环（EditorLoop）占 7.65 ms，游戏循环（PlayerLoop）占 0.86 ms。
+
+![Unity Profiler 优化后第 119 帧的 CPU 主线程耗时明细](docs/performance/after-cpu.png)
+
 ## 2. AI 交互与角色养成系统
 
 Live2D 呈现红莉栖的待机动作。实验室随设备时间切换黄昏与夜景，时钟旁显示当地天气和温度。
