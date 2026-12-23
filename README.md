@@ -11,7 +11,7 @@
 ![Live2D Cubism](https://img.shields.io/badge/Live2D-Cubism-AC5262)
 ![万人同屏](https://img.shields.io/badge/万人同屏-ECS%20%2B%20VAT-087F8C)
 
-[战斗系统](#1-战斗系统) · [AI 交互与角色养成系统](#2-ai-交互与角色养成系统) · [系统架构](#系统架构)
+[B 站视频](https://www.bilibili.com/video/BV14vUUzWEpz/) · [战斗系统](#1-战斗系统) · [AI 交互与角色养成系统](#2-ai-交互与角色养成系统) · [系统架构](#系统架构)
 
 </div>
 
