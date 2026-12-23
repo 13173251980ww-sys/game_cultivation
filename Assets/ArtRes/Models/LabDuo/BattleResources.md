@@ -1,7 +1,5 @@
 # BattlePanel · 牧濑红莉栖与冈部伦太郎
 
-[播放 22 秒竖屏预览](../../../../Previews/Battle/BattlePanel_LabDuo.mp4) · [连续画面](../../../../Previews/Battle/Storyboard.png) · [Unity 近景](../../../../Previews/Battle/Unity_Battle.png) · [Unity 万人全景](../../../../Previews/Battle/Unity_10000.png)
-
 **红莉栖只有扇形普攻。冈部站在原位，待机时呼吸、转头、抬手机，受击时上身后仰、手臂收回。** 未击破时回到待机，击破时先做受击动作，再在原地消散。敌人不追击、不转向追踪、不被击退。玩家移动和攻击方向分开控制。
 
 ## 资源入口

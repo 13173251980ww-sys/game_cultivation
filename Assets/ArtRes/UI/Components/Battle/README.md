@@ -1,6 +1,6 @@
 # BattlePanel 新增界面资源
 
-[资源总表](../../../Models/LabDuo/BattleResources.md) · [Unity 画面](../../../../../Previews/Battle/Unity_Battle.png)
+[资源总表](../../../Models/LabDuo/BattleResources.md)
 
 保留原面板的 BattleTimer、ExitButton、MoveJoystick 和 AttackButton。以下组件只负责显示，所有 Graphic 均关闭射线检测，避免遮挡摇杆或攻击按钮。
 

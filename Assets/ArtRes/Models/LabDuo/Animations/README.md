@@ -1,6 +1,6 @@
 # LabDuo 角色动画
 
-[资源总表](../BattleResources.md) · [Unity 动作采样图](../../../../../Previews/Battle/Unity_Poses.png)
+[资源总表](../BattleResources.md)
 
 在 [Battle](../Battle) 下选择带 _Battle 后缀的角色。沿用原 FBX 的近景和中景网格、UV、法线与顶点色，按头、躯干、手臂及腿脚进行分部蒙皮。每档各一个 SkinnedMeshRenderer。两档共享骨架，使用根节点上的 Animator，关闭根运动。旧的静态模型无需修改。
 

@@ -46,10 +46,7 @@
 # Local video production projects and preview exports
 /BiliFilm/
 /MemNetFilm/
-/Previews/MainPanel/*.mp4
-/Previews/MainPanel/*.png
-/Previews/UI_Motion_Preview*.mp4
-/Previews/Battle/Okabe10000_Instantiate.png
+/Previews/
 
 # Visual Studio cache directory
 .vs/

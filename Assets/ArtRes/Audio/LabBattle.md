@@ -1,6 +1,6 @@
 # LabDuo 战斗音频
 
-[资源总表](../Models/LabDuo/BattleResources.md) · [带音轨的完整预览](../../../Previews/Battle/BattlePanel_LabDuo.mp4)
+[资源总表](../Models/LabDuo/BattleResources.md)
 
 本组为原创合成音频，44.1 kHz、16 位、双声道 WAV。单次音效按 PCM 预加载，配乐按 Vorbis 流式导入，与本项目相应目录的非战斗音频设置一致。
 
