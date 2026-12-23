@@ -39,6 +39,7 @@ namespace Features.Battle
             hud.Bind(layout, this);
             bound = true;
             combat = new PlayerCombatStateMachine(player, attack, enemies, effects);
+            combat.Fired += hud.Fired;
             BeginWave(1);
         }
 
@@ -137,6 +138,7 @@ namespace Features.Battle
         {
             if (!bound) return;
             bound = false;
+            combat.Fired -= hud.Fired;
             hud.ClearDamage();
             player.enabled = false;
             combat.Reset();

@@ -19,6 +19,8 @@ public sealed class LoadingPanel : TweenPanel
         fill = GetControl<Image>("ProgressFill");
         digits = GetControl<Text>("ProgressText");
         var gauge = (RectTransform)Layout.Find("LoadingGauge");
+        ClockworkBackdrop.Install(Layout.Find("Background"), ClockworkBackdrop.Surface.Loading);
+        InstrumentLights.Attach(gauge, fill);
         foreach (Transform item in gauge)
             if (item.name == "Hub" || item.name.StartsWith("Trace", System.StringComparison.Ordinal))
                 traces.Add(item);

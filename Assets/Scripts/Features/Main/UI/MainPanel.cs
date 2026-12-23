@@ -30,6 +30,7 @@ public sealed class MainPanel : TweenPanel
     private bool quitting;
     private static string OutfitPreference => "CurrentOutfit." + AIMgr.Instance.Character?.Config.characterId;
     public string CurrentOutfit { get; private set; } = OutfitRules.Default;
+    public MainAccents Accents { get; private set; }
 
     public RectTransform Clock => (RectTransform)timeWeather.transform.Find("TubeClock");
     public bool FirstFrameReady => night.HasValue && !restoringOutfit && character.HasFrame &&
@@ -46,6 +47,8 @@ public sealed class MainPanel : TweenPanel
             timeWeather = Layout.Find("TimeWeather").gameObject.AddComponent<TimeWeatherDisplay>();
             gear = Layout.Find("SettingsButton/Icon");
             chat = Layout.Find("ChatBar").GetComponent<MainChatBar>();
+            RoomAtmosphere.Install(character, nightBackground);
+            Accents = MainAccents.Install(Layout);
             notice = CreateNotice(Layout, new Vector2(.5f, 0),
                 new Vector2(0, ((RectTransform)chat.transform).anchoredPosition.y + 187));
             var clock = (RectTransform)timeWeather.transform;
@@ -83,6 +86,7 @@ public sealed class MainPanel : TweenPanel
         {
             string outfit = changedOutfit;
             changedOutfit = null;
+            seq.InsertCallback(.055f, Accents.Dress);
             seq.InsertCallback(.21f, () => ShowNotice("已换上" + outfit, "WardrobeButton"));
         }
     }
@@ -130,6 +134,7 @@ public sealed class MainPanel : TweenPanel
             case "AffinityMeter":
                 var affection = AIMgr.Instance.Character?.Affection;
                 if (affection == null) break;
+                Accents.Affinity();
                 Audio.PlaySound("ButtonConfirm", .73f);
                 upperNotice.Show(AffinityMeter.Summary(affection),
                     Layout.Find("AffinityMeter/Heart").GetComponent<Image>().sprite, 2.8f);

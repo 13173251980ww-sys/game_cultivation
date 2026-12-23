@@ -23,6 +23,7 @@ public sealed class SettingsPanel : TweenPanel
         if (window != null) return;
         base.ShowMe();
         window = (RectTransform)Layout.Find("Window");
+        ClockworkBackdrop.Install(window.Find("Face/Background"), ClockworkBackdrop.Surface.Settings);
         windowGroup = DOTweenMgr.Group(window);
         dimmer = DOTweenMgr.Group(transform.Find("Dimmer"));
         save = GetControl<Button>("SaveButton");

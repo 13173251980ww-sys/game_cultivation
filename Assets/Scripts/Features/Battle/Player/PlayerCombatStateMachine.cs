@@ -1,4 +1,5 @@
 using Features.Battle.ECS.Bootstrap;
+using Features.Battle.ECS.Components;
 using UnityEngine;
 
 namespace Features.Battle.Player
@@ -57,7 +58,7 @@ namespace Features.Battle.Player
                 }
                 c.windup -= dt;
                 if (c.windup > 0f) return;
-                if (c.weapon.TryCreateShot(out var shot)) c.enemies.Shots.Add(shot);
+                if (c.weapon.TryCreateShot(out var shot)) c.Submit(shot);
                 c.current = c.cooldown;
                 c.player.Aiming = c.pressed;
             }
@@ -86,6 +87,13 @@ namespace Features.Battle.Player
         private float remaining, windup, soundDelay;
 
         public float Cooldown => Mathf.Clamp01(remaining / weapon.AttackInterval);
+        public event System.Action<FanAttack> Fired;
+
+        private void Submit(FanAttack shot)
+        {
+            enemies.Shots.Add(shot);
+            Fired?.Invoke(shot);
+        }
 
         public PlayerCombatStateMachine(PlayerController player, PlayerFanAttack weapon,
             EnemyBootstrap enemies, BattleEffects effects)

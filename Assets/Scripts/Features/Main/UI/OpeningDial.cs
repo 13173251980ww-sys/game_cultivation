@@ -8,6 +8,7 @@ public sealed class OpeningDial : MaskableGraphic
     private static readonly Color32 Brass = new Color32(211, 154, 93, 190);
     private static readonly Color32 Ivory = new Color32(255, 231, 179, 255);
     private float phase;
+    public float Revolution => phase;
 
     private void Update()
     {

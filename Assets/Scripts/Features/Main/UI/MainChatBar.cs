@@ -82,6 +82,7 @@ public sealed class MainChatBar : MonoBehaviour
         replyPanel.gameObject.SetActive(false);
         bubble.Hide();
         MusicMgr.Instance.PlaySound("ChatSend", 1.15f);
+        GetComponentInParent<MainPanel>()?.Accents?.Send((RectTransform)send.transform, mail.rectTransform);
         var plane = (RectTransform)send.transform.Find("Icon");
         var origin = plane.anchoredPosition;
         var tint = input.textComponent.color;
@@ -117,7 +118,9 @@ public sealed class MainChatBar : MonoBehaviour
         }
         bubble.Hide();
         MusicMgr.Instance.PlaySound("ChatReceive", 1.14f);
-        GetComponentInParent<MainPanel>()?.OnReply(text.Length, manager.Character.Affection?.LastDelta ?? 0);
+        var main = GetComponentInParent<MainPanel>();
+        main?.Accents?.Receive(mail.rectTransform);
+        main?.OnReply(text.Length, manager.Character.Affection?.LastDelta ?? 0);
         if (text.Length <= 18 && !text.Contains("\n"))
         {
             bubble.Show(text, mail.sprite, Mathf.Max(1.65f, text.Length * .16f));

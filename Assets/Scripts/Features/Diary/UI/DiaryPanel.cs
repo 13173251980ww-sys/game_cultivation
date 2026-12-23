@@ -25,13 +25,16 @@ public sealed class DiaryPanel : TweenPanel
     private int latest;
     private RectTransform paper;
     private PageFold fold;
+    private DiarySketch sketch;
     private Sequence turn;
 
     public override void ShowMe()
     {
         base.ShowMe();
+        ClockworkBackdrop.Install(Layout.Find("Background"), ClockworkBackdrop.Surface.Page);
         dateText = GetControl<Text>("DateText");
         bodyText = GetControl<Text>("DiaryText");
+        if (sketch == null) sketch = DiarySketch.Install(bodyText);
         pageText = GetControl<Text>("PageNumber");
         previous = GetControl<Button>("PreviousPageButton");
         next = GetControl<Button>("NextPageButton");
@@ -174,6 +177,9 @@ public sealed class DiaryPanel : TweenPanel
         }
         SetAvailable(previous, current > 0);
         SetAvailable(next, current + 1 < pages.Count);
+        // 只在一篇日记的末页留一枚插画，不干扰分页或空白提示。
+        bool last = !empty && (current + 1 == pages.Count || pages[current].entry != pages[current + 1].entry);
+        sketch.Show(bodyText, last ? diary.Entries[pages[current].entry].time : null);
         bookmark.interactable = current != latest;
     }
 

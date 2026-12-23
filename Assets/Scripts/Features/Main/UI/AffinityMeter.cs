@@ -67,6 +67,7 @@ public sealed class AffinityMeter : MonoBehaviour
         }
         int delta = value - target;
         if (delta == 0) return;
+        if (delta > 0) GetComponentInParent<MainPanel>()?.Accents?.Affinity();
         target = value;
         bool newOutfit = affection.UnlockedLevel > unlocked;
         unlocked = affection.UnlockedLevel;

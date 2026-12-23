@@ -20,6 +20,7 @@ namespace Features.Battle.UI
         private int total;
         private string goal;
         private Canvas canvas;
+        private BattleHighlights highlights;
         public BattleAttackButton Attack { get; private set; }
 
         public void Bind(Transform layout, BattleSession battle)
@@ -69,6 +70,7 @@ namespace Features.Battle.UI
             label.alignment = TextAnchor.MiddleCenter;
             label.fontSize = 34;
             label.text = "再来一局";
+            highlights = BattleHighlights.Install(root, (RectTransform)Attack.transform, result, wave.font);
         }
 
         public void Begin(int index, int size)
@@ -78,6 +80,7 @@ namespace Features.Battle.UI
             goal = size.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
             lastKills = -1;
             wave.text = $"第 {index} 波";
+            highlights.Begin(index, goal);
             result.gameObject.SetActive(false);
             heroName.gameObject.SetActive(index == 1);
             enemyName.gameObject.SetActive(index == 1);
@@ -85,15 +88,18 @@ namespace Features.Battle.UI
         }
 
 
+        public void Fired(FanAttack shot) => highlights.Fire(shot);
+
         public void ShowDamage(Camera camera, DynamicBuffer<HitFeedback> hits)
         {
+            var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            highlights.Observe(camera, uiCamera, hits);
             if (camera.orthographicSize > OverviewSize)
             {
                 ClearDamage();
                 return;
             }
 
-            var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             Rect bounds = damageLayer.rect;
             for (int i = 0; i < hits.Length && damageLayer.childCount < MaxNumbers; i++)
             {
@@ -151,6 +157,7 @@ namespace Features.Battle.UI
 
         public void PlaceNames(Camera camera, Vector3 player, Vector3 enemy, float health)
         {
+            highlights.Duel(player, enemy, health > 0);
             Place(heroName, camera.WorldToScreenPoint(player + Vector3.up * 2.16f));
             Place(enemyName, camera.WorldToScreenPoint(enemy + Vector3.up * 2.16f));
             enemyHealth.fillAmount = health;
@@ -171,6 +178,7 @@ namespace Features.Battle.UI
             heroName.gameObject.SetActive(false);
             enemyName.gameObject.SetActive(false);
             result.gameObject.SetActive(true);
+            highlights.Finish(won);
             title.text = won ? "全数击破" : "时间到";
             resultText.text = count.text;
             restart.gameObject.SetActive(true);

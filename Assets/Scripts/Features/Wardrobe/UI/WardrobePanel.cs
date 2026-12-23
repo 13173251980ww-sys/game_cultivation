@@ -7,6 +7,7 @@ public sealed class WardrobePanel : TweenPanel
 {
     private MainPanel main;
     private RectTransform outfits;
+    private WardrobeGlow glow;
     private AIMgr manager;
     private UINotice hint;
     private Sequence reject;
@@ -16,8 +17,10 @@ public sealed class WardrobePanel : TweenPanel
     public override void ShowMe()
     {
         base.ShowMe();
+        ClockworkBackdrop.Install(Layout.Find("Background"), ClockworkBackdrop.Surface.Page);
         main = UIMgr.Instance.GetPanel<MainPanel>();
         outfits = (RectTransform)Layout.Find("Outfits");
+        if (glow == null) glow = WardrobeGlow.Install(outfits);
         manager = AIMgr.Instance;
         manager.CharacterUpdated -= Refresh;
         manager.CharacterUpdated += Refresh;
@@ -41,6 +44,7 @@ public sealed class WardrobePanel : TweenPanel
         {
             bool locked = !OutfitRules.CanWear(card.name, affection);
             bool selected = !locked && card.name == main?.CurrentOutfit;
+            if (selected) glow.Mark(card, false);
             card.Find("LockedBadge").gameObject.SetActive(locked);
             card.Find("EquippedBadge").gameObject.SetActive(selected);
             card.Find("Label").GetComponent<Text>().color = selected ? UIAccent.Gold : UIAccent.Cream;
@@ -103,6 +107,7 @@ public sealed class WardrobePanel : TweenPanel
 
     private void Emphasize(Transform card)
     {
+        glow.Mark((RectTransform)card, true);
         selection?.Complete();
         var mark = card.Find("EquippedBadge");
         selection = mark.DOScale(1, .26f).From(.88f).SetEase(Ease.OutBack)

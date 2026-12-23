@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public sealed class InputFeedback : MonoBehaviour, ISelectHandler, IDeselectHandler
 {
     private Image line, icon, background, accent;
+    private RawImage glint;
     private Text label;
     private Transform wave;
     private Color original, iconBase;
@@ -34,6 +35,16 @@ public sealed class InputFeedback : MonoBehaviour, ISelectHandler, IDeselectHand
         r.anchorMax = new Vector2(1, .5f);
         r.pivot = new Vector2(0, .5f);
         r.anchoredPosition = new Vector2(chat ? 19 : 28, chat ? -46 : -51);
+        var glow = new GameObject("FocusGlow", typeof(RectTransform), typeof(CanvasRenderer));
+        glint = glow.AddComponent<RawImage>();
+        glint.raycastTarget = false;
+        glint.texture = Resources.Load<Texture2D>("Visuals/LightMotifs");
+        glint.uvRect = new Rect(0, .5f, .5f, .5f);
+        var tip = glint.rectTransform;
+        tip.SetParent(r, false);
+        tip.anchorMin = tip.anchorMax = new Vector2(1, .5f);
+        tip.sizeDelta = new Vector2(122, 49);
+        tip.anchoredPosition = Vector2.zero;
         if (!chat)
         {
             accent = UIAccent.Image(transform.parent, "FocusAccent", new Vector2(5, 37), UIAccent.Gold);
@@ -86,6 +97,7 @@ public sealed class InputFeedback : MonoBehaviour, ISelectHandler, IDeselectHand
     {
         line.color = new Color(1, .76f, .45f, t);
         line.transform.localScale = new Vector3(t, 1, 1);
+        glint.color = new Color(1, .69f, .31f, t * (.55f + .43f * Mathf.Sin(t * Mathf.PI)));
         if (label != null)
         {
             label.color = Color.Lerp(new Color32(255, 232, 193, 255), UIAccent.Gold, t);
