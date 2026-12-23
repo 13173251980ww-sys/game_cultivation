@@ -47,9 +47,15 @@
 
 ![Unity Profiler 优化后第 119 帧的渲染统计，实例化绘制占 23 个批次中的 20 个](docs/performance/after-rendering.png)
 
-**图 3 · 优化后的 CPU 耗时**
+**图 3 · 优化前的 CPU 耗时**
 
-切换到 CPU 视图查看图 2 中的第 119 帧，总耗时为 8.64 ms，其中编辑器循环（EditorLoop）占 7.65 ms，游戏循环（PlayerLoop）占 0.86 ms。
+第 155 帧的 CPU 总耗时为 **152.78 ms**，其中游戏循环（PlayerLoop）耗时 85.69 ms，编辑器循环（EditorLoop）耗时 66.92 ms。
+
+![Unity Profiler 优化前第 155 帧的 CPU 主线程耗时明细](docs/performance/before-cpu.png)
+
+**图 4 · 优化后的 CPU 耗时**
+
+第 119 帧的 CPU 总耗时为 **8.64 ms**，其中游戏循环（PlayerLoop）耗时 0.86 ms，编辑器循环（EditorLoop）耗时 7.65 ms。
 
 ![Unity Profiler 优化后第 119 帧的 CPU 主线程耗时明细](docs/performance/after-cpu.png)
 
